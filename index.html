@@ -1,0 +1,689 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PPE stockpile cost-benefit model</title>
+<meta name="claude:search" content="An interactive calculator that compares the yearly costs and benefits of an employer stockpile of disposable N95 masks with one of reusable elastomeric respirators. People change inputs with sliders and presets and see net benefit, break-even pandemic probability, cost and benefit bars, a tornado chart of the inputs that matter most, and the effect of policy incentives update live. A cost-benefit analysis tool with a dashboard layout.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Libre+Franklin:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffe3dc,#1c1512);--paper:light-dark(#fff7f4,#241b17);--card:light-dark(#ffffff,#2c221d);--ink:light-dark(#1a1817,#f4ebe6);--mute:light-dark(#5a4f4b,#c2b4ad);--rule:light-dark(#ecc8bd,#47372f);--n95:light-dark(#8a7f7a,#b3a7a1);--ehmr:light-dark(#0d7680,#4fbac3);--lo:light-dark(#c27c0e,#eaa64a);--hi:light-dark(#990f3d,#f2809f);--tint:light-dark(#fdeee9,#30251f)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:64px}
+body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.5 "Libre Franklin",system-ui,-apple-system,"Segoe UI",sans-serif;overflow-x:clip}
+a{color:var(--ehmr)}a:hover{color:var(--hi)}
+button,input,select{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--hi);outline-offset:2px}
+.wrap{max-width:1320px;margin:0 auto;padding:0 clamp(14px,3vw,32px)}
+.n95{color:var(--n95)}.ehmr{color:var(--ehmr)}.lo{color:var(--lo)}.hi{color:var(--hi)}
+.scroll{overflow-x:auto}.scroll a{flex:none}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+
+<style>
+.top{background:var(--bg);padding:22px 0 20px}
+.kick{margin:0 0 6px;font-size:14px;color:var(--mute)}
+h1{font-weight:800;font-size:clamp(28px,3.6vw,44px);line-height:1.08;margin:0 0 18px;max-width:30ch;min-height:2.1em}
+.kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+@media(max-width:900px){.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:480px){.kpis{gap:8px}.kpi{padding:10px}.kpi .pr b{font-size:21px}.kpi h2,.kpi p{font-size:12px}}
+.kpi{background:var(--card);border:1px solid var(--rule);border-radius:4px;padding:12px 14px}
+.kpi h2{font-size:14px;font-weight:600;color:var(--mute);margin:0 0 6px;line-height:1.3}
+.kpi .pr{display:grid;grid-template-columns:auto 1fr;align-items:baseline;gap:0 10px}
+.kpi .pr span{font-size:14px;font-weight:700}
+.kpi .pr b{font-size:26px;font-weight:800;text-align:end;font-variant-numeric:tabular-nums;line-height:1.25}
+.kpi p{margin:4px 0 0;font-size:13px;color:var(--mute)}
+</style>
+<header class="top">
+<div class="wrap">
+<p class="kick">PPE stockpile cost-benefit model · disposable N95s vs reusable elastomeric half-mask respirators (EHMRs) · per covered worker per year</p>
+<h1 id="find">Working out the results…</h1>
+<div class="kpis" id="kpis"></div>
+</div>
+</header>
+
+<style>
+nav.sec{background:var(--bg);border-top:1px solid var(--rule);border-bottom:1px solid var(--rule);position:sticky;top:0;z-index:5}
+nav.sec .wrap{display:flex;gap:4px 20px;white-space:nowrap;align-items:center}
+nav.sec a{display:inline-flex;align-items:center;min-height:44px;color:var(--ink);font-weight:600;font-size:15px;text-decoration:none;border-bottom:3px solid transparent}
+nav.sec a:hover{border-bottom-color:var(--ehmr)}
+nav.sec .sp{flex:1}
+.tb{display:inline-flex;align-items:center;justify-content:center;min-height:36px;padding:6px 12px;border:1px solid var(--rule);background:var(--card);border-radius:3px;font-weight:600;font-size:14px;cursor:pointer;flex:none}
+.tb:hover{border-color:var(--ink)}.tb:disabled{opacity:.45;cursor:default}
+</style>
+<nav class="sec" aria-label="Sections"><div class="wrap scroll">
+<a href="#inputs">Inputs</a><a href="#costs">Costs and benefits</a><a href="#pays">Break-even</a><a href="#drivers">What moves it</a><a href="#levers">Policy levers</a><a href="#details">Details</a>
+<span class="sp"></span>
+<button class="tb" id="undo" type="button" disabled>Undo</button>
+<button class="tb" id="resetall" type="button">Reset all</button>
+<button class="tb" id="copy" type="button">Copy summary</button>
+</div></nav>
+
+<style>
+.app{display:grid;grid-template-columns:minmax(300px,390px) minmax(0,1fr);gap:24px;align-items:start;padding-top:20px;padding-bottom:48px}
+@media(max-width:1000px){.app{grid-template-columns:minmax(0,1fr)}.app aside{order:2}.app main{order:1}}
+aside{background:var(--card);border:1px solid var(--rule);border-radius:4px}
+@media(min-width:1001px){aside{position:sticky;top:60px;max-height:calc(100vh - 72px);overflow:auto}}
+.ah{padding:14px 14px 10px;border-bottom:1px solid var(--rule);position:sticky;top:0;background:var(--card);z-index:2}
+.ah h2{font-size:20px;font-weight:800;margin:0 0 4px}
+.ah p{margin:0 0 10px;font-size:13px;color:var(--mute)}
+.pre{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px}
+.pre button{min-height:34px;padding:4px 10px;border:1px solid var(--rule);background:var(--paper);border-radius:999px;font-size:13px;font-weight:600;cursor:pointer}
+.pre button[aria-pressed=true]{background:var(--ehmr);border-color:var(--ehmr);color:light-dark(#fff,#0b1416)}
+#q{width:100%;min-height:44px;padding:8px 12px;font-size:16px;border:1px solid var(--rule);border-radius:3px;background:var(--paper)}
+details.grp{border-bottom:1px solid var(--rule)}
+details.grp summary{cursor:pointer;padding:12px 14px;font-weight:700;font-size:15px;list-style:none;display:flex;justify-content:space-between;gap:8px;min-height:44px;align-items:center}
+details.grp summary::-webkit-details-marker{display:none}
+details.grp summary::after{content:"+";font-weight:800;color:var(--mute)}
+details.grp[open] summary::after{content:"−"}
+details.grp summary small{font-weight:600;color:var(--hi);font-size:12px;margin-inline-start:auto}
+.in{padding:8px 14px 10px;border-top:1px solid var(--tint);border-inline-start:3px solid transparent}
+.in.chg{border-inline-start-color:var(--hi);background:var(--tint)}
+.lab{display:flex;gap:6px;align-items:flex-start;justify-content:space-between}
+.lab label{font-size:14px;font-weight:600;line-height:1.3;padding-top:4px}
+.ib{flex:none;width:30px;height:30px;border-radius:50%;border:1px solid var(--rule);background:var(--paper);font-size:13px;font-weight:700;cursor:pointer;color:var(--mute)}
+.ctl{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:8px;align-items:center;margin-top:4px}
+.ctl.nos{grid-template-columns:auto auto 1fr}
+input[type=range]{width:100%;height:32px;accent-color:var(--ehmr);margin:0}
+.num{display:flex;align-items:center;gap:4px}
+.num input{width:96px;min-height:36px;padding:4px 6px;border:1px solid var(--rule);border-radius:3px;background:var(--paper);font-size:16px;text-align:end;font-variant-numeric:tabular-nums}
+.num span{font-size:12px;color:var(--mute);max-width:84px;line-height:1.2}
+.rs{width:30px;height:30px;border:0;background:none;color:var(--hi);font-weight:800;cursor:pointer;visibility:hidden;font-size:16px}
+.in.chg .rs{visibility:visible}
+.nt{margin:6px 0 0;font-size:13px;color:var(--mute);line-height:1.45}
+</style>
+<div class="wrap app">
+<aside id="inputs" aria-label="Inputs">
+<div class="ah">
+<h2>Inputs</h2>
+<p>Change a value and every result updates. Inputs you change are marked and remembered in this browser.</p>
+<div class="pre" id="presets" role="group" aria-label="Scenario presets"></div>
+<input id="q" type="search" placeholder="Find an input" aria-label="Find an input" autocomplete="off">
+</div>
+<div id="groups"></div>
+</aside>
+
+<main>
+<style>
+main section{background:var(--card);border:1px solid var(--rule);border-radius:4px;padding:clamp(14px,2vw,22px);margin-bottom:20px}
+main h2{font-size:clamp(20px,2.2vw,26px);font-weight:800;line-height:1.15;margin:0 0 4px}
+.sub{margin:0 0 14px;font-size:14px;color:var(--mute);max-width:80ch}
+.bars{display:grid;gap:6px}
+.br{display:grid;grid-template-columns:minmax(120px,30%) minmax(0,1fr);gap:10px;align-items:center}
+.br .l{font-size:14px;line-height:1.25}
+.br .l small{display:block;color:var(--mute);font-size:12px}
+.tr{position:relative;height:30px}
+.tr .z{position:absolute;top:-3px;bottom:-3px;width:0;border-left:1.5px solid var(--ink)}
+.tr i{position:absolute;height:12px;border-radius:2px}
+.tr i.a{top:2px}.tr i.b{top:16px}
+.tr em{position:absolute;font-style:normal;font-size:12px;line-height:12px;white-space:nowrap;font-variant-numeric:tabular-nums;color:var(--mute)}
+.tr em.a{top:2px}.tr em.b{top:16px}
+.ax{display:grid;grid-template-columns:minmax(120px,30%) minmax(0,1fr);gap:10px;margin-top:4px}
+.ax div{position:relative;height:18px;font-size:12px;color:var(--mute)}
+.ax span{position:absolute;transform:translateX(-50%);white-space:nowrap}
+.tot{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:14px;border-top:2px solid var(--ink);padding-top:10px}
+.tot div{font-size:13px;color:var(--mute)}
+.tot b{display:block;font-size:17px;color:var(--ink);font-variant-numeric:tabular-nums}
+.tabs{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px}
+.tabs button{min-height:40px;padding:6px 12px;border:1px solid var(--rule);background:var(--paper);border-radius:3px;font-weight:600;font-size:14px;cursor:pointer}
+.tabs button[aria-selected=true]{background:var(--ink);color:var(--paper);border-color:var(--ink)}
+@media(max-width:600px){.br,.ax{grid-template-columns:minmax(0,1fr)}.ax div:first-child{display:none}.br .l{font-size:13px}}
+</style>
+<section id="costs">
+<h2 id="costs-h">Costs and benefits by component</h2>
+<p class="sub">Expected dollars per covered worker per year: costs to the left of zero, benefits to the right. <b class="n95">N95</b> on top, <b class="ehmr">EHMR</b> below.</p>
+<div class="bars" id="comp"></div>
+<div class="ax" id="comp-ax"><div></div><div></div></div>
+<div class="tot" id="tot"></div>
+</section>
+
+<style>
+.dots{display:grid;gap:4px;margin-top:8px}
+.dr{display:grid;grid-template-columns:80px minmax(0,1fr);gap:10px;align-items:start}
+.dr b{padding-top:3px}
+.dr b{font-size:14px}
+.dt{position:relative;height:26px;border-bottom:1px solid var(--rule)}
+.dl{font-size:13px;color:var(--mute);padding:2px 0 6px}
+.dt .m{position:absolute;top:5px;width:16px;height:16px;border-radius:50%;transform:translateX(-50%);border:2px solid var(--card)}
+.dt .t{position:absolute;top:8px;font-size:13px;white-space:nowrap;font-variant-numeric:tabular-nums}
+.dwrap{position:relative}
+.pl{position:absolute;top:0;bottom:0;border-left:2px dashed var(--ink);pointer-events:none}
+.pll{position:absolute;top:-22px;font-size:13px;font-weight:700;white-space:nowrap;transform:translateX(-50%)}
+.dax{position:relative;height:18px;margin-left:90px;font-size:12px;color:var(--mute)}
+.dax span{position:absolute;transform:translateX(-50%)}
+</style>
+<section id="pays">
+<h2 id="pays-h">When a stockpile pays for itself</h2>
+<p class="sub">Each dot is the annual pandemic probability at which the employer breaks even, with smoke-day benefits counted. The dashed line is the probability set in the inputs.</p>
+<div class="dwrap" style="margin-top:30px"><div class="dots" id="dots"></div><div class="pl" id="pl"><span class="pll" id="pll"></span></div></div>
+<div class="dax" id="dax"></div>
+</section>
+
+<section id="drivers">
+<h2 id="drv-h">What moves the result</h2>
+<p class="sub">Each input moved to its <b class="lo">Low</b> and then its <b class="hi">High</b> value, one at a time, with every other input as set. The black line is the current result. The 12 inputs with the widest swing are shown.</p>
+<div class="tabs" role="tablist" id="tabs"></div>
+<div class="bars" id="torn"></div>
+<div class="ax" id="torn-ax"><div></div><div></div></div>
+</section>
+
+<style>
+table{border-collapse:collapse;width:100%;font-size:14px;line-height:1.4}
+th{text-align:start;font-weight:700;padding:8px 10px;border-bottom:2px solid var(--ink);vertical-align:bottom;background:var(--tint)}
+td{padding:8px 10px;border-bottom:1px solid var(--rule);vertical-align:middle}
+td.v,th.v{text-align:end;font-variant-numeric:tabular-nums}
+#det td.v{white-space:nowrap}
+.lv{table-layout:fixed}
+.lv th{font-size:13px}
+.lv td:first-child{font-weight:600}
+.lv td small{display:block;font-weight:400;color:var(--mute);font-size:12px;line-height:1.35}
+.set{display:flex;align-items:center;gap:6px}
+.set input,.set select{min-height:40px;padding:4px 8px;border:1px solid var(--rule);border-radius:3px;background:var(--paper);font-size:16px;width:84px;text-align:end}
+.set select{width:auto;text-align:start}
+.set span{font-size:12px;color:var(--mute)}
+.lsum{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:0 0 16px}
+@media(max-width:700px){.lsum{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.lsum div{border-top:3px solid var(--rule);padding-top:6px;font-size:13px;color:var(--mute)}
+.lsum div.k{border-top-color:var(--ehmr)}
+.lsum b{display:block;font-size:15px;color:var(--ink);font-variant-numeric:tabular-nums}
+.view{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin-bottom:14px}
+.tw{overflow-x:auto}
+@media(max-width:700px){.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--rule)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:9em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:8.5em;margin-inline-start:-9em;white-space:normal;color:var(--mute);font-size:12px}.stack td:empty{display:none}}
+</style>
+<section id="levers">
+<h2 id="lev-h">Policy levers</h2>
+<p class="sub">Lever families from Pathway Policy Group (October 2025), plus program cost support from the project's gap register. Set any combination; dollar figures are per covered worker per year.</p>
+<div class="view"><div class="set"><label for="lv-view"><b>Benefits the firm counts</b></label><select id="lv-view"><option>Measurable only</option><option>All benefits</option></select></div><span class="sub" style="margin:0">Measurable only leaves out willingness to work and continuity of operations, which rest on assumptions.</span></div>
+<div class="lsum" id="lsum"></div>
+<div class="tw"><table class="lv stack" id="lvt"><colgroup><col style="width:30%"><col style="width:17%"><col><col><col><col></colgroup><thead><tr><th>Lever</th><th>Setting</th><th class="v">Worth to firm: N95</th><th class="v">Worth to firm: EHMR</th><th class="v">Needed alone to break even: N95</th><th class="v">Needed alone to break even: EHMR</th></tr></thead><tbody></tbody></table></div>
+</section>
+
+<section id="details">
+<h2>Details</h2>
+<p class="sub" id="det-sub">Totals for all covered workers.</p>
+<div class="tw"><table id="det"></table></div>
+</section>
+</main>
+</div>
+
+<style>
+footer{background:var(--bg);padding:22px 0 30px;font-size:14px;color:var(--mute)}
+footer p{margin:0 0 6px;max-width:90ch}
+</style>
+<footer><div class="wrap">
+<p>The calculations are the same formulas as the project's model spreadsheet, generated from one specification and checked against it. Expected values for a risk-neutral employer; willingness to work and continuity of operations carry most of the benefit and rest on assumptions to calibrate in Phase 2 interviews.</p>
+</div></footer>
+
+<script>
+// Generated by src/gen_web.py from src/spec.py. Do not edit by hand.
+const PARAMS = [{"k": "N", "label": "Covered workers", "base": 1000, "lo": null, "hi": null, "unit": "workers", "fmt": "#,##0", "note": "Workers the stockpile is sized for. Results scale linearly; per-worker results do not depend on it.", "sec": "Organization and economics"}, {"k": "hours_day", "label": "Paid hours per workday", "base": 8, "lo": null, "hi": null, "unit": "hours", "fmt": "0.0", "note": "Standard shift.", "sec": "Organization and economics"}, {"k": "comp_hr", "label": "Employer compensation cost per hour worked", "base": 46.89, "lo": 25.2, "hi": 54.0, "unit": "$/hour", "fmt": "$#,##0.00", "note": "BLS ECEC, private industry, June 2026: $46.89 all workers; range is part-time ($25.20) to full-time ($54.00).", "sec": "Organization and economics"}, {"k": "prod_mult", "label": "Output value of a worker-day, as a multiple of compensation", "base": 1.25, "lo": 1.0, "hi": 2.0, "unit": "x", "fmt": "0.00", "note": "Assumption. 1.0 is the human-capital convention (value a lost day at its labor cost); higher values add the margin a firm loses.", "sec": "Organization and economics"}, {"k": "disc", "label": "Discount rate (real, annual)", "base": 0.07, "lo": 0.03, "hi": 0.1, "unit": "%/yr", "fmt": "0.0%", "note": "OMB Circular A-4 (2003, reinstated 2025) uses 3% and 7%. 7% stands in for a firm's cost of capital.", "sec": "Organization and economics"}, {"k": "horizon", "label": "Analysis horizon", "base": 10, "lo": 5, "hi": 20, "unit": "years", "fmt": "0", "note": "Years over which net benefits are summed for NPV.", "sec": "Organization and economics"}, {"k": "p_n95", "label": "N95 unit price", "base": 1.0, "lo": 0.6, "hi": 2.0, "unit": "$/unit", "fmt": "$#,##0.00", "note": "Bulk NIOSH-approved N95s, 2025-2026 listings ran about $0.68 (domestic, box of 50) to $1.38 (box of 20); OSHA's 2008 guidance used $0.50-$1.20.", "sec": "Procurement, shelf life and storage"}, {"k": "p_face", "label": "Elastomeric half-mask (EHMR) facepiece price", "base": 30.0, "lo": 18.0, "hi": 90.0, "unit": "$/unit", "fmt": "$#,##0.00", "note": "Industrial 3M 6000-series assemblies listed $25-$54 with filters; valveless healthcare EHMRs about $58. Blueprint (2024): under $90.", "sec": "Procurement, shelf life and storage"}, {"k": "p_filt", "label": "P100 filter pair price", "base": 12.0, "lo": 6.0, "hi": 16.0, "unit": "$/pair", "fmt": "$#,##0.00", "note": "Listings for 3M 2091-type P100 filter pairs; secure-click pairs about $31 (high end excluded).", "sec": "Procurement, shelf life and storage"}, {"k": "L_n95", "label": "N95 shelf life", "base": 5, "lo": 3, "hi": 9, "unit": "years", "fmt": "0", "note": "NIOSH (2025): many disposable N95s carry a 5-year shelf life; Moldex designated 9 years, 3M 8000 3 years.", "sec": "Procurement, shelf life and storage"}, {"k": "L_face", "label": "EHMR facepiece shelf life", "base": 10, "lo": 5, "hi": 15, "unit": "years", "fmt": "0", "note": "NIOSH (2025) example: an EHMR facepiece may have a 10-year shelf life.", "sec": "Procurement, shelf life and storage"}, {"k": "L_filt", "label": "P100 filter shelf life", "base": 5, "lo": 3, "hi": 10, "unit": "years", "fmt": "0", "note": "NIOSH (2025) example: the particulate filter may have a 5-year shelf life.", "sec": "Procurement, shelf life and storage"}, {"k": "v_n95", "label": "Storage volume per N95, cased", "base": 0.0075, "lo": 0.0065, "hi": 0.01, "unit": "cu ft/unit", "fmt": "0.0000", "note": "3M 8210 box of 20 measures 5.62 x 8 x 5 in (0.13 cu ft), plus about 15% for case packing.", "sec": "Procurement, shelf life and storage"}, {"k": "v_face", "label": "Storage volume per boxed EHMR facepiece", "base": 0.09, "lo": 0.06, "hi": 0.15, "unit": "cu ft/unit", "fmt": "0.000", "note": "Estimate for a boxed half-mask. Consistent with Baracco et al. (2015), where storage per elastomeric with filters cost about 14x that of one N95.", "sec": "Procurement, shelf life and storage"}, {"k": "v_filt", "label": "Storage volume per filter pair", "base": 0.012, "lo": 0.008, "hi": 0.02, "unit": "cu ft/pair", "fmt": "0.000", "note": "Estimate for a packaged pair of disc filters.", "sec": "Procurement, shelf life and storage"}, {"k": "c_store", "label": "Warehouse storage cost", "base": 5.52, "lo": 3.0, "hi": 8.0, "unit": "$/cu ft/yr", "fmt": "$#,##0.00", "note": "2025 survey of 600+ US warehouses: $0.46 per cubic foot per month ($20.17 per pallet per month).", "sec": "Procurement, shelf life and storage"}, {"k": "mgmt", "label": "Inventory management and insurance", "base": 0.02, "lo": 0.0, "hi": 0.05, "unit": "% of stock value/yr", "fmt": "0.0%", "note": "Assumption: counting, inspection, insurance, shrinkage.", "sec": "Procurement, shelf life and storage"}, {"k": "pallet_cube", "label": "Usable storage per pallet position", "base": 55, "lo": null, "hi": null, "unit": "cu ft", "fmt": "0", "note": "40 x 48 in pallet stacked about 50 in high.", "sec": "Procurement, shelf life and storage"}, {"k": "Ds_n95", "label": "Days of protection stocked, N95", "base": 120, "lo": 60, "hi": 150, "unit": "working days", "fmt": "0", "note": "OSHA 2008 proposed guidance planned for two 12-week waves (120 working days); Blueprint (2024) recommends 150 days.", "sec": "Stockpile design"}, {"k": "Ds_ehmr", "label": "Days of protection stocked, EHMR (sets the number of filter pairs)", "base": 120, "lo": 60, "hi": 150, "unit": "working days", "fmt": "0", "note": "Set separately so you can test a longer EHMR stockpile, which costs little because only filters scale with days.", "sec": "Stockpile design"}, {"k": "n95_day", "label": "N95s used per worker per day of use", "base": 1, "lo": 1, "hi": 4, "unit": "units/day", "fmt": "0", "note": "One per shift with extended use. OSHA 2008 budgeted four per shift for high-risk healthcare workers.", "sec": "Stockpile design"}, {"k": "filt_days", "label": "Working days per P100 filter pair in pandemic use", "base": 40, "lo": 20, "hi": 60, "unit": "days/pair", "fmt": "0", "note": "OSHA 2008: two or three filter sets should last a 120-day pandemic (40-60 days each).", "sec": "Stockpile design"}, {"k": "spare", "label": "Extra EHMR facepieces for sizing and breakage", "base": 0.1, "lo": 0.05, "hi": 0.2, "unit": "% of workers", "fmt": "0%", "note": "Assumption.", "sec": "Stockpile design"}, {"k": "rot_n95", "label": "Share of N95 stock rotated into routine use before expiry", "base": 0.0, "lo": 0.0, "hi": 0.5, "unit": "%", "fmt": "0%", "note": "0 for a firm with no routine respirator use. Rotation turns write-offs into purchases the firm would make anyway.", "sec": "Stockpile design"}, {"k": "rot_ehmr", "label": "Share of EHMR stock rotated into routine use before expiry", "base": 0.0, "lo": 0.0, "hi": 0.25, "unit": "%", "fmt": "0%", "note": "Reusables rotate poorly unless already in routine use (Johns Hopkins 2024 meeting).", "sec": "Stockpile design"}, {"k": "c_med", "label": "Medical evaluation per worker", "base": 29, "lo": 20, "hi": 75, "unit": "$/worker", "fmt": "$#,##0", "note": "3M online OSHA questionnaire review: $29 per person. Required before fit testing under 29 CFR 1910.134.", "sec": "Respiratory protection program"}, {"k": "c_fit", "label": "Fit test per worker, including retests", "base": 35, "lo": 15, "hi": 75, "unit": "$/worker", "fmt": "$#,##0", "note": "Assumption; vendor estimates run $15-$50. First-attempt pass rates: 92% EHMR, 89% N95 (Pompeii et al., JAMA 2020).", "sec": "Respiratory protection program"}, {"k": "t_train", "label": "Training time per worker", "base": 0.5, "lo": 0.25, "hi": 1.0, "unit": "hours", "fmt": "0.00", "note": "Assumption; the 2020 fit-test study trained with a 9-minute video.", "sec": "Respiratory protection program"}, {"k": "ready", "label": "Share of workers kept fit-tested and trained every year before an event", "base": 1.0, "lo": 0.0, "hi": 1.0, "unit": "%", "fmt": "0%", "note": "Base 100%: annual fit testing and training, as a preparedness best practice. 0% = fit test and train only when an event starts. Changes cost only; the model does not credit faster protection.", "sec": "Respiratory protection program"}, {"k": "reeval", "label": "Years between medical re-evaluations", "base": 5, "lo": null, "hi": null, "unit": "years", "fmt": "0", "note": "Assumption; OSHA requires re-evaluation when conditions change, not on a fixed cycle.", "sec": "Respiratory protection program"}, {"k": "t_clean", "label": "EHMR cleaning time per worker per day of use", "base": 3, "lo": 1, "hi": 10, "unit": "minutes", "fmt": "0", "note": "Assumption. Employers must give voluntary and required EHMR users time to clean and store them.", "sec": "Respiratory protection program"}, {"k": "p_event", "label": "Annual probability of a severe respiratory pandemic", "base": 0.02, "lo": 0.01, "hi": 0.06, "unit": "%/yr", "fmt": "0.0%", "note": "Marani et al. (2021): about 2% per year for a COVID-scale pandemic, possibly rising up to threefold.", "sec": "Pandemic scenario"}, {"k": "D_event", "label": "Working days respirators are needed per event", "base": 120, "lo": 60, "hi": 250, "unit": "working days", "fmt": "0", "note": "OSHA 2008 planning basis (two 12-week waves).", "sec": "Pandemic scenario"}, {"k": "AR", "label": "Clinical attack rate among working adults, without workplace respirators", "base": 0.2, "lo": 0.1, "hi": 0.35, "unit": "%", "fmt": "0%", "note": "HHS Pandemic Influenza Plan: about 20% of working adults ill in a community outbreak; 30% across the population.", "sec": "Pandemic scenario"}, {"k": "w_share", "label": "Share of worker infections acquired at work", "base": 0.3, "lo": 0.15, "hi": 0.5, "unit": "%", "fmt": "0%", "note": "Assumption. Lan et al. (2020): work-related transmission in 48% of early outbreak clusters in six Asian countries.", "sec": "Pandemic scenario"}, {"k": "days_case", "label": "Workdays lost per clinical case", "base": 7, "lo": 4, "hi": 14, "unit": "days", "fmt": "0", "note": "Assumption covering isolation and recovery.", "sec": "Pandemic scenario"}, {"k": "eff_n95", "label": "N95: protection against work-acquired infection while worn", "base": 0.7, "lo": 0.5, "hi": 0.85, "unit": "%", "fmt": "0%", "note": "Andrejko et al. (2022): N95/KN95 wearers had 83% lower odds of a positive test (aOR 0.17). Trials in healthcare show smaller differences.", "sec": "Pandemic scenario"}, {"k": "eff_ehmr", "label": "EHMR: protection against work-acquired infection while worn", "base": 0.75, "lo": 0.55, "hi": 0.9, "unit": "%", "fmt": "0%", "note": "Same filter class as N95 or better (P100); fit at least as good in head-to-head testing.", "sec": "Pandemic scenario"}, {"k": "adh_n95", "label": "N95: share of exposure time actually worn", "base": 0.8, "lo": 0.6, "hi": 0.95, "unit": "%", "fmt": "0%", "note": "Assumption: lighter and easier to talk through.", "sec": "Pandemic scenario"}, {"k": "adh_ehmr", "label": "EHMR: share of exposure time actually worn", "base": 0.7, "lo": 0.5, "hi": 0.9, "unit": "%", "fmt": "0%", "note": "Assumption: heavier and muffles speech, though 88% of healthcare users said EHMRs protected better than N95s and 75% preferred them (Workplace Health & Safety 2024).", "sec": "Pandemic scenario"}, {"k": "f0", "label": "Share of need obtainable at time of need without a stockpile", "base": 0.2, "lo": 0.0, "hi": 0.5, "unit": "%", "fmt": "0%", "note": "Assumption reflecting 2020 shortages and allocation to healthcare.", "sec": "Pandemic scenario"}, {"k": "mult_surge", "label": "Price multiple for respirators bought at time of need", "base": 5, "lo": 2, "hi": 15, "unit": "x", "fmt": "0.0", "note": "Assumption. In 2020 vendors priced scarce N95s at about $5 against list prices under $2.", "sec": "Pandemic scenario"}, {"k": "wc_rate", "label": "Share of work-acquired cases that become paid workers' comp claims", "base": 0.1, "lo": 0.02, "hi": 0.3, "unit": "%", "fmt": "0%", "note": "Assumption; 20 states adopted presumptions of workplace infection for essential workers.", "sec": "Pandemic scenario"}, {"k": "wc_cost", "label": "Average paid workers' comp claim", "base": 9600, "lo": 5000, "hi": 20000, "unit": "$/claim", "fmt": "$#,##0", "note": "NCCI and rating bureaus: $1.1 billion on about 117,000 COVID claims, about $9,600 each.", "sec": "Pandemic scenario"}, {"k": "W0", "label": "Stated willingness to work in a severe pandemic, without assured protection", "base": 0.65, "lo": 0.5, "hi": 0.8, "unit": "%", "fmt": "0%", "note": "Gershon et al. (2010), 1,100+ NYC-area essential workers: 65% willing (56%-74% by group).", "sec": "Willingness to work"}, {"k": "OR_n95", "label": "Odds ratio for willingness with an assured N95 supply", "base": 2.0, "lo": 1.3, "hi": 4.4, "unit": "x", "fmt": "0.0", "note": "Assumption. Aoyagi et al. (2015) meta-analysis: perceived personal safety OR 4.42; PPE raised willingness but was not poolable.", "sec": "Willingness to work"}, {"k": "OR_ehmr", "label": "Odds ratio for willingness with an assured EHMR supply", "base": 2.0, "lo": 1.3, "hi": 4.4, "unit": "x", "fmt": "0.0", "note": "Assumption, equal to N95 by default.", "sec": "Willingness to work"}, {"k": "conv", "label": "Share of stated unwillingness that becomes actual absence", "base": 0.3, "lo": 0.1, "hi": 0.6, "unit": "%", "fmt": "0%", "note": "Assumption; stated intentions overstate behavior.", "sec": "Willingness to work"}, {"k": "other_abs", "label": "Other event absenteeism (caregiving, closures), average", "base": 0.05, "lo": 0.02, "hi": 0.1, "unit": "%", "fmt": "0%", "note": "Assumption; HHS lists caregiving and school closures as drivers.", "sec": "Continuity of operations"}, {"k": "peak_ratio", "label": "Peak-to-average absenteeism", "base": 2.0, "lo": 1.5, "hi": 3.0, "unit": "x", "fmt": "0.0", "note": "Assumption. HHS: absenteeism may reach 40% in peak weeks of a severe pandemic.", "sec": "Continuity of operations"}, {"k": "peak_days", "label": "Working days at peak", "base": 20, "lo": 10, "hi": 40, "unit": "days", "fmt": "0", "note": "Assumption (about two peak weeks per wave).", "sec": "Continuity of operations"}, {"k": "tol", "label": "Absenteeism the operation absorbs before output falls", "base": 0.15, "lo": 0.1, "hi": 0.25, "unit": "%", "fmt": "0%", "note": "Assumption to be calibrated in interviews.", "sec": "Continuity of operations"}, {"k": "var_mult", "label": "Value lost per worker-day of absenteeism above that level, as a multiple of daily compensation", "base": 3.0, "lo": 1.5, "hi": 6.0, "unit": "x", "fmt": "0.0", "note": "Assumption: lost revenue, penalties and service failure beyond the wage.", "sec": "Continuity of operations"}, {"k": "smoke_days", "label": "Smoke days per year when respirators are issued", "base": 3, "lo": 0, "hi": 15, "unit": "days/yr", "fmt": "0", "note": "Assumption; set to 0 to remove wildfire use. Cal/OSHA requires respirators for voluntary use at AQI 151+.", "sec": "Wildfire smoke"}, {"k": "smoke_share", "label": "Share of covered workers exposed on smoke days", "base": 0.5, "lo": 0.2, "hi": 1.0, "unit": "%", "fmt": "0%", "note": "Assumption (outdoor and semi-outdoor staff).", "sec": "Wildfire smoke"}, {"k": "smoke_loss", "label": "Output lost per exposed worker per smoke day", "base": 0.063, "lo": 0.03, "hi": 0.15, "unit": "share of a day", "fmt": "0.000", "note": "Borgschulte, Molitor and Zou (2024): a smoke day cuts quarterly earnings about 0.1%, about 6% of one day's pay.", "sec": "Wildfire smoke"}, {"k": "smoke_avert", "label": "Share of that loss a respirator worn at work prevents", "base": 0.3, "lo": 0.1, "hi": 0.6, "unit": "%", "fmt": "0%", "note": "Assumption; exposure outside work is not prevented.", "sec": "Wildfire smoke"}, {"k": "smoke_filt", "label": "Smoke days per P100 filter pair", "base": 10, "lo": 3, "hi": 30, "unit": "days/pair", "fmt": "0", "note": "Assumption.", "sec": "Wildfire smoke"}, {"k": "med_cost", "label": "Medical cost per clinical case", "base": 1000, "lo": 500, "hi": 3000, "unit": "$/case", "fmt": "$#,##0", "note": "Assumption (outpatient care plus a small share of hospitalizations).", "sec": "Societal perspective"}, {"k": "cfr", "label": "Deaths per clinical case, working-age", "base": 0.002, "lo": 0.0005, "hi": 0.02, "unit": "%", "fmt": "0.00%", "note": "HHS plan scenarios imply about 0.2% (moderate) to 2% (severe) across all ages.", "sec": "Societal perspective"}, {"k": "vsl", "label": "Value per statistical life", "base": 13600000, "lo": 6800000, "hi": 20400000, "unit": "$", "fmt": "$#,##0", "note": "HHS 2025 central estimate, 2024 dollars. Range is +/-50% for sensitivity.", "sec": "Societal perspective"}, {"k": "onward", "label": "Further cases prevented per work-acquired case averted", "base": 0.5, "lo": 0.0, "hi": 1.5, "unit": "cases", "fmt": "0.0", "note": "Assumption: household and community transmission.", "sec": "Societal perspective"}];
+const MIN = (...a) => Math.min(...a), MAX = (...a) => Math.max(...a), IF = (c, a, b) => (c ? a : b), AND = (...a) => a.every(Boolean);
+const ROUNDUP = (x, d) => { const f = 10 ** d; return Math.ceil(x * f - 1e-12) / f; };
+const T = {
+  day_comp: v => v("comp_hr")*v("hours_day"),
+  day_val: v => v("day_comp")*v("prod_mult"),
+  af: v => (1-(1+v("disc"))**(-v("horizon")))/v("disc"),
+  crf_n95: v => v("disc")/(1-(1+v("disc"))**(-v("L_n95"))),
+  crf_face: v => v("disc")/(1-(1+v("disc"))**(-v("L_face"))),
+  crf_filt: v => v("disc")/(1-(1+v("disc"))**(-v("L_filt"))),
+  ready_ann: v => v("N")*v("ready")*(v("c_fit")+v("t_train")*v("comp_hr")+v("c_med")/v("reeval")),
+  onboard_event: v => v("N")*(1-v("ready"))*(v("c_med")+v("c_fit")+v("t_train")*v("comp_hr")),
+  b_jit: v => v("N")*v("D_event")*v("f0")*v("n95_day")*v("p_n95")*v("mult_surge"),
+  b_pi: v => v("eff_n95")*v("adh_n95")*v("f0"),
+  odds0: v => v("W0")/(1-v("W0")),
+  b_W: v => v("W0")+(v("n_W1")-v("W0"))*v("f0"),
+  b_fear: v => (1-v("b_W"))*v("conv"),
+  b_ill_abs: v => v("AR")*(1-v("w_share")*v("b_pi"))*v("days_case")/v("D_event"),
+  b_peak: v => MIN(1,(v("b_ill_abs")+v("b_fear")+v("other_abs"))*v("peak_ratio")),
+  b_loss: v => v("N")*v("peak_days")*MAX(0,v("b_peak")-v("tol"))*v("var_mult")*v("day_comp"),
+  n_units: v => v("N")*v("Ds_n95")*v("n95_day"),
+  n_init: v => v("n_units")*v("p_n95"),
+  n_vol: v => v("n_units")*v("v_n95"),
+  n_pallets: v => v("n_vol")/v("pallet_cube"),
+  n_exp_units: v => v("n_units")*(1-v("rot_n95"))/v("L_n95"),
+  n_writeoff: v => v("n_init")*(1-v("rot_n95"))/v("L_n95"),
+  n_cov: v => MIN(1,v("Ds_n95")/v("D_event")),
+  n_share: v => v("n_cov")+(1-v("n_cov"))*v("f0"),
+  n_cap: v => v("n_init")*(v("rot_n95")*v("disc")+(1-v("rot_n95"))*v("crf_n95")),
+  n_store: v => v("n_vol")*v("c_store"),
+  n_mgmt: v => v("n_init")*v("mgmt"),
+  n_ready: v => v("ready_ann"),
+  n_jit: v => v("N")*v("D_event")*(1-v("n_cov"))*v("f0")*v("n95_day")*v("p_n95")*v("mult_surge"),
+  n_replen: v => v("N")*MIN(v("Ds_n95"),v("D_event"))*v("n95_day")*v("p_n95"),
+  n_event_cost: v => v("onboard_event")+v("n_replen"),
+  n_event_ann: v => v("p_event")*v("n_event_cost"),
+  n_smoke_cost: v => v("smoke_days")*v("N")*v("smoke_share")*v("p_n95"),
+  n_fixed: v => v("n_cap")+v("n_store")+v("n_mgmt")+v("n_ready"),
+  n_cost: v => v("n_fixed")+v("n_event_ann")+v("n_smoke_cost"),
+  n_pi: v => v("eff_n95")*v("adh_n95")*v("n_share"),
+  n_cases: v => v("N")*v("AR")*v("w_share")*(v("n_pi")-v("b_pi")),
+  n_B_days: v => v("n_cases")*v("days_case")*v("day_val"),
+  n_B_wc: v => v("n_cases")*v("wc_rate")*v("wc_cost"),
+  n_W1: v => v("odds0")*v("OR_n95")/(1+v("odds0")*v("OR_n95")),
+  n_W: v => v("W0")+(v("n_W1")-v("W0"))*v("n_share"),
+  n_fear: v => (1-v("n_W"))*v("conv"),
+  n_B_will: v => v("N")*(v("b_fear")-v("n_fear"))*v("D_event")*v("day_val"),
+  n_ill_abs: v => v("AR")*(1-v("w_share")*v("n_pi"))*v("days_case")/v("D_event"),
+  n_peak: v => MIN(1,(v("n_ill_abs")+v("n_fear")+v("other_abs"))*v("peak_ratio")),
+  n_loss: v => v("N")*v("peak_days")*MAX(0,v("n_peak")-v("tol"))*v("var_mult")*v("day_comp"),
+  n_B_cont: v => v("b_loss")-v("n_loss"),
+  n_B_jit: v => v("b_jit")-v("n_jit"),
+  n_B_event: v => v("n_B_days")+v("n_B_wc")+v("n_B_will")+v("n_B_cont")+v("n_B_jit"),
+  n_days_ret: v => v("n_cases")*v("days_case")+v("N")*(v("b_fear")-v("n_fear"))*v("D_event"),
+  n_B_smoke: v => v("smoke_days")*v("N")*v("smoke_share")*v("smoke_loss")*v("smoke_avert")*v("eff_n95")*v("adh_n95")*v("day_val"),
+  n_benefit: v => v("p_event")*v("n_B_event")+v("n_B_smoke"),
+  n_net: v => v("n_benefit")-v("n_cost"),
+  n_net_w: v => v("n_net")/v("N"),
+  n_bcr: v => v("n_benefit")/v("n_cost"),
+  n_npv: v => v("n_net")*v("af"),
+  n_pstar: v => IF(v("n_B_event")-v("n_event_cost")<=0,"n/a",MAX(0,(v("n_fixed")+v("n_smoke_cost")-v("n_B_smoke"))/(v("n_B_event")-v("n_event_cost")))),
+  n_B_soc: v => v("n_cases")*((1+v("onward"))*(v("med_cost")+v("cfr")*v("vsl"))+v("onward")*v("days_case")*v("day_comp")),
+  n_soc_net: v => v("n_net")+v("p_event")*(v("n_B_soc")-v("n_B_wc")),
+  n_gap: v => v("n_soc_net")-v("n_net"),
+  n_subsidy_w: v => IF(AND(v("n_net")<0,v("n_soc_net")>0),-v("n_net")/v("N"),0),
+  e_face_units: v => v("N")*(1+v("spare")),
+  e_filt_per_w: v => ROUNDUP(v("Ds_ehmr")/v("filt_days"),0),
+  e_filt_units: v => v("N")*v("e_filt_per_w"),
+  e_face_val: v => v("e_face_units")*v("p_face"),
+  e_filt_val: v => v("e_filt_units")*v("p_filt"),
+  e_init: v => v("e_face_val")+v("e_filt_val"),
+  e_vol: v => v("e_face_units")*v("v_face")+v("e_filt_units")*v("v_filt"),
+  e_pallets: v => v("e_vol")/v("pallet_cube"),
+  e_units: v => v("e_face_units")+v("e_filt_units"),
+  e_exp_units: v => (1-v("rot_ehmr"))*(v("e_face_units")/v("L_face")+v("e_filt_units")/v("L_filt")),
+  e_writeoff: v => (1-v("rot_ehmr"))*(v("e_face_val")/v("L_face")+v("e_filt_val")/v("L_filt")),
+  e_cov: v => MIN(1,v("e_filt_per_w")*v("filt_days")/v("D_event")),
+  e_share: v => v("e_cov")+(1-v("e_cov"))*v("f0"),
+  e_cap: v => v("e_face_val")*(v("rot_ehmr")*v("disc")+(1-v("rot_ehmr"))*v("crf_face"))+v("e_filt_val")*(v("rot_ehmr")*v("disc")+(1-v("rot_ehmr"))*v("crf_filt")),
+  e_store: v => v("e_vol")*v("c_store"),
+  e_mgmt: v => v("e_init")*v("mgmt"),
+  e_ready: v => v("ready_ann"),
+  e_jit: v => v("N")*v("D_event")*(1-v("e_cov"))*v("f0")/v("filt_days")*v("p_filt")*v("mult_surge"),
+  e_replen: v => v("N")*MIN(v("e_filt_per_w"),v("D_event")/v("filt_days"))*v("p_filt"),
+  e_clean: v => v("N")*v("D_event")*v("e_share")*v("t_clean")/60*v("comp_hr"),
+  e_event_cost: v => v("onboard_event")+v("e_replen")+v("e_clean"),
+  e_event_ann: v => v("p_event")*v("e_event_cost"),
+  e_smoke_cost: v => v("smoke_days")*v("N")*v("smoke_share")*(v("p_filt")/v("smoke_filt")+v("t_clean")/60*v("comp_hr"))+IF(v("smoke_days")>0,v("N")*v("smoke_share")*(1-v("ready"))*v("c_med")/v("reeval"),0),
+  e_fixed: v => v("e_cap")+v("e_store")+v("e_mgmt")+v("e_ready"),
+  e_cost: v => v("e_fixed")+v("e_event_ann")+v("e_smoke_cost"),
+  e_pi: v => v("eff_ehmr")*v("adh_ehmr")*v("e_share"),
+  e_cases: v => v("N")*v("AR")*v("w_share")*(v("e_pi")-v("b_pi")),
+  e_B_days: v => v("e_cases")*v("days_case")*v("day_val"),
+  e_B_wc: v => v("e_cases")*v("wc_rate")*v("wc_cost"),
+  e_W1: v => v("odds0")*v("OR_ehmr")/(1+v("odds0")*v("OR_ehmr")),
+  e_W: v => v("W0")+(v("e_W1")-v("W0"))*v("e_share"),
+  e_fear: v => (1-v("e_W"))*v("conv"),
+  e_B_will: v => v("N")*(v("b_fear")-v("e_fear"))*v("D_event")*v("day_val"),
+  e_ill_abs: v => v("AR")*(1-v("w_share")*v("e_pi"))*v("days_case")/v("D_event"),
+  e_peak: v => MIN(1,(v("e_ill_abs")+v("e_fear")+v("other_abs"))*v("peak_ratio")),
+  e_loss: v => v("N")*v("peak_days")*MAX(0,v("e_peak")-v("tol"))*v("var_mult")*v("day_comp"),
+  e_B_cont: v => v("b_loss")-v("e_loss"),
+  e_B_jit: v => v("b_jit")-v("e_jit"),
+  e_B_event: v => v("e_B_days")+v("e_B_wc")+v("e_B_will")+v("e_B_cont")+v("e_B_jit"),
+  e_days_ret: v => v("e_cases")*v("days_case")+v("N")*(v("b_fear")-v("e_fear"))*v("D_event"),
+  e_B_smoke: v => v("smoke_days")*v("N")*v("smoke_share")*v("smoke_loss")*v("smoke_avert")*v("eff_ehmr")*v("adh_ehmr")*v("day_val"),
+  e_benefit: v => v("p_event")*v("e_B_event")+v("e_B_smoke"),
+  e_net: v => v("e_benefit")-v("e_cost"),
+  e_net_w: v => v("e_net")/v("N"),
+  e_bcr: v => v("e_benefit")/v("e_cost"),
+  e_npv: v => v("e_net")*v("af"),
+  e_pstar: v => IF(v("e_B_event")-v("e_event_cost")<=0,"n/a",MAX(0,(v("e_fixed")+v("e_smoke_cost")-v("e_B_smoke"))/(v("e_B_event")-v("e_event_cost")))),
+  e_B_soc: v => v("e_cases")*((1+v("onward"))*(v("med_cost")+v("cfr")*v("vsl"))+v("onward")*v("days_case")*v("day_comp")),
+  e_soc_net: v => v("e_net")+v("p_event")*(v("e_B_soc")-v("e_B_wc")),
+  e_gap: v => v("e_soc_net")-v("e_net"),
+  e_subsidy_w: v => IF(AND(v("e_net")<0,v("e_soc_net")>0),-v("e_net")/v("N"),0),
+  adv_net: v => v("e_net")-v("n_net"),
+  adv_net_w: v => v("adv_net")/v("N"),
+  adv_soc_w: v => (v("e_soc_net")-v("n_soc_net"))/v("N"),
+};
+function evaluate(p) {
+  const c = Object.assign({}, p);
+  const v = k => { if (k in c) return c[k]; const x = T[k](v); c[k] = x; return x; };
+  for (const k in T) v(k);
+  return c;
+}
+function baseParams() { const o = {}; for (const p of PARAMS) o[p.k] = p.base; return o; }
+const crf = (r, L) => r / (1 - (1 + r) ** -L), sff = (r, L) => r / ((1 + r) ** L - 1);
+// Policy levers, as on the Sheet's Policy levers sheet ($ per worker per year)
+function levers(r, s) {
+  const N = r.N, p = r.p_event, d = r.disc, out = {};
+  for (const t of ['n', 'e']) {
+    const g = k => r[t + '_' + k];
+    const meas = (p * (g('B_days') + g('B_wc') + g('B_jit')) + g('B_smoke')) / N;
+    const soft = p * (g('B_will') + g('B_cont')) / N;
+    const netAll = g('net') / N, netMeas = netAll - soft;
+    const before = s.view === 'All benefits' ? netAll : netMeas, gap = Math.max(0, -before);
+    const eligTax = (g('cap') + p * g('replen')) / N, hold = (g('cap') + g('store') + g('mgmt')) / N;
+    let expAnn, progC, capL;
+    if (t === 'n') {
+      expAnn = r.n_init * (1 - r.rot_n95) * sff(d, r.L_n95) / N;
+      progC = (r.ready_ann + p * r.onboard_event) / N;
+      capL = rate => r.n_init * (r.rot_n95 * rate + (1 - r.rot_n95) * crf(rate, r.L_n95));
+    } else {
+      const ro = r.rot_ehmr;
+      expAnn = (r.e_face_val * (1 - ro) * sff(d, r.L_face) + r.e_filt_val * (1 - ro) * sff(d, r.L_filt)) / N;
+      const smokeProg = r.smoke_days * N * r.smoke_share * r.t_clean / 60 * r.comp_hr + (r.smoke_days > 0 ? N * r.smoke_share * (1 - r.ready) * r.c_med / r.reeval : 0);
+      progC = (r.ready_ann + p * (r.onboard_event + r.e_clean) + smokeProg) / N;
+      capL = rate => r.e_face_val * (ro * rate + (1 - ro) * crf(rate, r.L_face)) + r.e_filt_val * (ro * rate + (1 - ro) * crf(rate, r.L_filt));
+    }
+    const loanWorth = (g('cap') - capL(Math.max(0.0001, d - s.cut))) / N;
+    let needLoan = 0;
+    if (gap > 0) {
+      needLoan = 'Not enough alone';
+      for (let k = 1; k < Math.round(d * 1000); k++) { const c = k / 1000; if ((g('cap') - capL(d - c)) / N >= gap) { needLoan = c; break; } }
+    }
+    const ciw = s.view === 'Measurable only' ? soft : 0;
+    const worth = { tax: s.tax * eligTax, reimb: s.reimb * hold, grant: s.grant, loan: loanWorth, buy: s.buy * expAnn, liab: s.liab, pen: s.pen, prog: s.prog * progC, ci: ciw };
+    const need = b => gap <= 0 ? 0 : (b <= 0 || gap / b > 1 ? 'Not enough alone' : gap / b);
+    const needed = { tax: need(eligTax), reimb: need(hold), grant: gap, loan: needLoan, buy: need(expAnn), liab: gap, pen: gap, prog: need(progC),
+      ci: s.view === 'All benefits' ? 'Already counted' : gap <= 0 ? 'No gap' : ciw >= gap ? 'Closes the gap' : 'Does not close the gap' };
+    let value = 0; for (const k in worth) if (k !== 'ci') value += worth[k];
+    if (s.ci === 'Yes') value += ciw;
+    const soc = (g('soc_net') - (s.view === 'All benefits' ? 0 : p * (g('B_will') + g('B_cont')))) / N;
+    out[t] = { meas, soft, before, gap, value, after: before + value, soc, worth, needed };
+  }
+  return out;
+}
+if (typeof module !== 'undefined') module.exports = { PARAMS, evaluate, baseParams, levers };
+
+</script>
+<script>
+{
+const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
+const BY = Object.fromEntries(PARAMS.map(p => [p.k, p]));
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const nf = {}, F = d => (nf[d] ||= new Intl.NumberFormat('en-US', {minimumFractionDigits: d, maximumFractionDigits: d}));
+const M = (x, d = 2) => { if (typeof x !== 'number' || !isFinite(x)) return 'n/a'; if (Math.abs(x) < 0.5 * 10 ** -d) x = 0; return (x < 0 ? '−$' : '$') + F(d).format(Math.abs(x)); };
+const Pc = (x, d = 1) => typeof x === 'number' && isFinite(x) ? F(d).format(x * 100) + '%' : String(x);
+const Nm = (x, d = 0) => typeof x === 'number' && isFinite(x) ? F(d).format(x) : 'n/a';
+const isPct = p => p.fmt.includes('%');
+const decs = p => { const m = p.fmt.match(/\.(0+)/); return m ? m[1].length : 0; };
+const disp = (p, v) => +(isPct(p) ? v * 100 : v).toFixed(decs(p) + 3);
+const fromDisp = (p, d) => isPct(p) ? d / 100 : d;
+const fmtIn = (p, v) => isPct(p) ? Pc(v, decs(p)) : p.fmt.includes('$') ? M(v, decs(p)) : Nm(v, decs(p));
+
+const LDEF = {view: 'Measurable only', tax: 0, reimb: 0, grant: 0, cut: 0, buy: 0, liab: 0, pen: 0, prog: 0, ci: 'No'};
+const LEV = [
+  {k: 'tax', label: 'Tax credit on stockpile purchases', kind: 'pct', unit: '% of purchase cost', note: 'Credit on replacement purchases and post-event restocking.'},
+  {k: 'reimb', label: 'Agency reimbursement of holding costs', kind: 'pct', unit: '% of holding costs', note: 'A CMS-style payment adjustment covering replacement, storage and inventory management.'},
+  {k: 'grant', label: 'Grant per covered worker', kind: 'usd', unit: '$ per worker per year', note: 'Grants and cooperative agreements paid to the employer.'},
+  {k: 'cut', label: 'Low-interest public loan', kind: 'pp', unit: "points below the firm's cost of capital", note: 'Lowers the rate used to annualize purchases.'},
+  {k: 'buy', label: 'Buyback guarantee for expiring stock', kind: 'pct', unit: '% of purchase price paid at expiry', note: 'Market guarantee. A vendor-managed subscription works like full rotation plus a fee: test it with the rotation inputs.'},
+  {k: 'liab', label: 'Liability protection conditioned on stockpiling', kind: 'usd', unit: 'expected claims avoided, $ per worker per year', note: 'PREP Act model: worth only what the firm expects to save.'},
+  {k: 'pen', label: 'Mandate with penalties', kind: 'usd', unit: 'expected penalty avoided, $ per worker per year', note: 'Worker protection standards and state requirements, valued by the expected penalty.'},
+  {k: 'prog', label: 'Program cost support', kind: 'pct', unit: '% of fit testing, training, cleaning and medical evaluation', note: "Not in Pathway's list: support for program costs, where most EHMR costs fall."},
+  {k: 'ci', label: 'Critical infrastructure planning', kind: 'yn', unit: 'leads the firm to count willingness and continuity', note: 'CISA IRPF. No direct dollar value; it makes continuity value visible to the firm.'}
+];
+const KEY = ['p_event', 'OR_ehmr', 'OR_n95', 'conv', 'c_fit', 'ready', 'n95_day', 'p_n95', 't_clean', 'smoke_days'];
+const PRESETS = [
+  {name: 'Base case', set: {}},
+  {name: 'Office-based firm', set: {smoke_days: 0}},
+  {name: 'Outdoor workforce, West', set: {smoke_days: 12, smoke_share: 1}},
+  {name: 'Routine respirator use', set: {rot_n95: 0.4, ready: 0}},
+  {name: 'High-exposure roles', set: {n95_day: 3, w_share: 0.5}},
+  {name: 'Long event', set: {D_event: 250, Ds_ehmr: 250}}
+];
+const base = baseParams();
+let S = Object.assign({}, base), Lv = Object.assign({}, LDEF), hist = [], metric = 'e_net_w';
+const STORE = 'ppe-cba-app-v1';
+try {
+  const saved = JSON.parse(localStorage.getItem(STORE) || 'null');
+  if (saved && saved.S) for (const k in saved.S) if (k in base && typeof saved.S[k] === 'number' && isFinite(saved.S[k])) S[k] = saved.S[k];
+  if (saved && saved.L) for (const k in saved.L) if (k in LDEF && typeof saved.L[k] === typeof LDEF[k]) Lv[k] = saved.L[k];
+  if (saved && ['e_net_w', 'adv_net_w', 'n_net_w'].includes(saved.metric)) metric = saved.metric;
+} catch (e) {}
+const save = () => { try { localStorage.setItem(STORE, JSON.stringify({S, L: Lv, metric})); } catch (e) {} };
+const snap = () => { hist.push(JSON.stringify({S, L: Lv})); if (hist.length > 100) hist.shift(); $('#undo').disabled = false; };
+
+// ---------- inputs panel
+const row = (p, g) => {
+  const id = `${g}-${p.k}`, has = p.lo !== null;
+  const lo = has ? Math.min(p.lo, p.base) : 0, hi = has ? Math.max(p.hi, p.base) : 0, st = 10 ** -decs(p);
+  const range = has ? `<input type="range" id="r${id}" data-k="${p.k}" min="${disp(p, lo)}" max="${disp(p, hi)}" step="${st}" aria-label="${esc(p.label)}">` : '';
+  const def = `Default ${fmtIn(p, p.base)}` + (has ? `; tested from ${fmtIn(p, p.lo)} to ${fmtIn(p, p.hi)}` : '');
+  return `<div class="in" data-k="${p.k}" data-s="${esc(p.label.toLowerCase())}"><div class="lab"><label for="i${id}">${esc(p.label)}</label><button class="ib" type="button" aria-expanded="false" aria-controls="n${id}" title="Source and range">i</button></div>
+<div class="ctl${has ? '' : ' nos'}">${range}<span class="num"><input type="number" id="i${id}" data-k="${p.k}" step="${st}" min="0"${isPct(p) ? ' max="100"' : ''} inputmode="decimal"><span>${esc(isPct(p) ? p.unit : p.unit)}</span></span><button class="rs" type="button" data-k="${p.k}" title="Reset to default" aria-label="Reset ${esc(p.label)} to default">↺</button></div>
+<p class="nt" id="n${id}" hidden>${esc(p.note)} ${esc(def)}.</p></div>`;
+};
+const secs = [...new Set(PARAMS.map(p => p.sec))];
+$('#groups').innerHTML = `<details class="grp key" open><summary>Inputs that matter most <small data-c="key"></small></summary>${KEY.map(k => row(BY[k], 'k')).join('')}</details>` +
+  secs.map((s, i) => `<details class="grp" data-g="${i}"><summary>${esc(s)} <small data-c="${i}"></small></summary>${PARAMS.filter(p => p.sec === s).map(p => row(p, 'g' + i)).join('')}</details>`).join('');
+$('#presets').innerHTML = PRESETS.map((p, i) => `<button type="button" data-p="${i}" aria-pressed="false">${esc(p.name)}</button>`).join('');
+
+const syncInputs = () => {
+  for (const el of $$('#groups input[data-k]')) {
+    const p = BY[el.dataset.k];
+    if (document.activeElement !== el || el.type === 'range') el.value = disp(p, S[p.k]);
+  }
+  for (const r of $$('#groups .in')) r.classList.toggle('chg', S[r.dataset.k] !== base[r.dataset.k]);
+  for (const sm of $$('#groups small[data-c]')) {
+    const box = sm.closest('details'), n = box.querySelectorAll('.in.chg').length;
+    sm.textContent = n ? `${n} changed` : '';
+  }
+  for (const b of $$('#presets button')) {
+    const pr = PRESETS[+b.dataset.p], want = Object.assign({}, base, pr.set);
+    b.setAttribute('aria-pressed', String(PARAMS.every(p => S[p.k] === want[p.k])));
+  }
+};
+const clamp = (p, v) => Math.max(0, isPct(p) ? Math.min(1, v) : v);
+let gesture = false;
+$('#groups').addEventListener('input', e => {
+  const el = e.target, k = el.dataset && el.dataset.k;
+  if (!k || el.value === '') return;
+  const v = parseFloat(el.value);
+  if (!isFinite(v)) return;
+  if (!gesture) { snap(); gesture = true; }
+  S[k] = clamp(BY[k], fromDisp(BY[k], v));
+  schedule();
+});
+$('#groups').addEventListener('change', e => { gesture = false; if (e.target.type === 'number') syncInputs(); });
+$('#groups').addEventListener('click', e => {
+  const b = e.target.closest('button');
+  if (!b) return;
+  if (b.classList.contains('rs')) { snap(); S[b.dataset.k] = base[b.dataset.k]; schedule(); }
+  if (b.classList.contains('ib')) { const n = document.getElementById(b.getAttribute('aria-controls')); n.hidden = !n.hidden; b.setAttribute('aria-expanded', String(!n.hidden)); }
+});
+$('#presets').addEventListener('click', e => {
+  const b = e.target.closest('button[data-p]');
+  if (!b) return;
+  snap(); S = Object.assign({}, base, PRESETS[+b.dataset.p].set); schedule();
+});
+$('#q').addEventListener('input', () => {
+  const q = $('#q').value.trim().toLowerCase();
+  $('.grp.key').hidden = !!q;
+  for (const d of $$('.grp:not(.key)')) {
+    let any = false;
+    for (const r of d.querySelectorAll('.in')) { const ok = !q || r.dataset.s.includes(q) || r.dataset.k.toLowerCase().includes(q); r.hidden = !ok; any ||= ok; }
+    d.hidden = !any; if (q) d.open = true;
+  }
+});
+
+// ---------- policy levers table
+$('#lvt tbody').innerHTML = LEV.map(l => {
+  const ctl = l.kind === 'yn' ? `<select id="lv-${l.k}" aria-label="${esc(l.label)}"><option>No</option><option>Yes</option></select>`
+    : `<input type="number" id="lv-${l.k}" min="0" ${l.kind === 'usd' ? 'step="1"' : l.kind === 'pp' ? 'step="0.1" max="20"' : 'step="1" max="100"'} inputmode="decimal" aria-label="${esc(l.label)}"><span>${l.kind === 'usd' ? '$' : l.kind === 'pp' ? 'pts' : '%'}</span>`;
+  return `<tr><td>${esc(l.label)}<small>${esc(l.unit)}. ${esc(l.note)}</small></td><td><div class="set">${ctl}</div></td><td class="v" data-o="w-n-${l.k}"></td><td class="v" data-o="w-e-${l.k}"></td><td class="v" data-o="d-n-${l.k}"></td><td class="v" data-o="d-e-${l.k}"></td></tr>`;
+}).join('');
+const levScale = l => l.kind === 'usd' ? 1 : 100;
+const syncLev = () => {
+  $('#lv-view').value = Lv.view;
+  for (const l of LEV) { const el = $('#lv-' + l.k); if (document.activeElement !== el) el.value = l.kind === 'yn' ? Lv[l.k] : +(Lv[l.k] * levScale(l)).toFixed(4); }
+};
+$('#levers').addEventListener('input', e => {
+  const el = e.target;
+  if (el.id === 'lv-view') { snap(); Lv.view = el.value; return schedule(); }
+  const l = LEV.find(x => 'lv-' + x.k === el.id);
+  if (!l) return;
+  snap();
+  if (l.kind === 'yn') Lv.ci = el.value;
+  else { const v = parseFloat(el.value); if (!isFinite(v)) return; let x = Math.max(0, v / levScale(l)); if (l.kind === 'pct') x = Math.min(1, x); if (l.kind === 'pp') x = Math.min(0.2, x); Lv[l.k] = x; }
+  schedule();
+});
+
+// ---------- outputs
+const COMP = [['Replacement at expiry', 'cap', -1], ['Warehouse storage', 'store', -1], ['Inventory management', 'mgmt', -1], ['Readiness program', 'ready', -1],
+  ['Pandemic-time costs', 'event_ann', -1], ['Wildfire-season use', 'smoke_cost', -1], ['Lost workdays avoided', 'B_days', 1, 1], ["Workers' comp avoided", 'B_wc', 1, 1],
+  ['Willingness to work', 'B_will', 1, 1], ['Continuity of operations', 'B_cont', 1, 1], ['Emergency buying avoided', 'B_jit', 1, 1], ['Smoke-day output protected', 'B_smoke', 1]];
+const ticks = (lo, hi, n = 5) => {
+  const span = hi - lo || 1, p = 10 ** Math.floor(Math.log10(span / n)), stp = p * [1, 2, 2.5, 5, 10].find(m => m * p * n >= span);
+  const out = []; for (let t = Math.ceil(lo / stp) * stp; t <= hi + 1e-9; t += stp) out.push(+t.toFixed(10)); return out;
+};
+// two bars per row from a reference value; labels sit outside the bar end, inside the track
+function bars(rows, ref, lo, hi, cls) {
+  const x = v => (v - lo) / (hi - lo) * 100;
+  return rows.map(r => {
+    const seg = (v, k, c) => {
+      const a = x(Math.min(v, ref)), b = x(Math.max(v, ref)), right = v >= ref;
+      const lab = right ? `left:calc(${b}% + 4px)` : `right:calc(${100 - a}% + 4px)`;
+      return `<i class="${k}" style="left:${a}%;width:${Math.max(b - a, 0.3)}%;background:var(--${c})" title="${esc(r.tip(k))}"></i><em class="${k}" style="${lab}">${M(v)}</em>`;
+    };
+    return `<div class="br"><div class="l">${r.label}</div><div class="tr"><span class="z" style="left:${x(ref)}%"></span>${seg(r.a, 'a', cls[0])}${seg(r.b, 'b', cls[1])}</div></div>`;
+  }).join('');
+}
+const axis = (el, lo, hi, f) => { el.querySelector('div:last-child').innerHTML = ticks(lo, hi).map(t => `<span style="left:${(t - lo) / (hi - lo) * 100}%">${f(t)}</span>`).join(''); };
+const trackW = el => el.clientWidth * (innerWidth <= 600 ? 1 : 0.7) - 10;
+const pad = (lo, hi, el) => { const w = trackW(el), k = Math.min(0.6, Math.max(0.12, 64 / Math.max(80, w - 128))), s = (hi - lo) || 1; return [lo - s * k, hi + s * k]; };
+
+let raf = 0;
+function schedule() { if (!raf) raf = requestAnimationFrame(() => { raf = 0; run(); }); }
+function run() {
+  const r = evaluate(S), N = r.N, w = k => r[k] / N;
+  const nN = w('n_net'), eN = w('e_net');
+  // headline
+  const best = eN >= nN ? 'EHMR' : 'N95', other = best === 'EHMR' ? 'N95' : 'EHMR', bv = Math.max(nN, eN), gapv = Math.abs(eN - nN);
+  $('#find').textContent = bv >= 0
+    ? `An ${best} stockpile pays for itself at these inputs, netting ${M(bv)} per worker a year, ${M(gapv)} more than ${other}s`
+    : `Neither stockpile pays for itself for the employer at these inputs; ${best}s come closer by ${M(gapv)} per worker a year`;
+  const pv = x => typeof x === 'number' ? Pc(x, 2) : 'never';
+  const kp = [
+    ['Net benefit per worker per year, employer', M(nN), M(eN), 'All benefits counted; Policy levers shows measurable benefits only'],
+    ['Net benefit per worker per year, society', M(w('n_soc_net')), M(w('e_soc_net')), 'Adds medical costs, deaths at the value per statistical life and onward cases'],
+    ['Benefit-cost ratio, employer', Nm(r.n_bcr, 2), Nm(r.e_bcr, 2), 'Above 1.00 pays for itself'],
+    ['Break-even annual pandemic probability', pv(r.n_pstar), pv(r.e_pstar), `Probability set in the inputs: ${Pc(r.p_event, 1)}`]
+  ];
+  $('#kpis').innerHTML = kp.map(k => `<div class="kpi"><h2>${k[0]}</h2><div class="pr"><span class="n95">N95</span><b>${k[1]}</b><span class="ehmr">EHMR</span><b>${k[2]}</b></div><p>${k[3]}</p></div>`).join('');
+
+  // components
+  const cr = COMP.map(([label, key, sg, pe]) => {
+    const g = t => sg * (pe ? r.p_event : 1) * r[t + '_' + key] / N;
+    return {label: esc(label), raw: label, a: g('n'), b: g('e'), tip: k => `${label}, ${k === 'a' ? 'N95' : 'EHMR'}: ${M(k === 'a' ? g('n') : g('e'))} per worker per year`};
+  });
+  let lo = Math.min(0, ...cr.flatMap(c => [c.a, c.b])), hi = Math.max(0, ...cr.flatMap(c => [c.a, c.b]));
+  [lo, hi] = pad(lo, hi, $('#comp'));
+  $('#comp').innerHTML = bars(cr, 0, lo, hi, ['n95', 'ehmr']);
+  axis($('#comp-ax'), lo, hi, t => M(t, 0));
+  const big = cr.slice().sort((a, b) => Math.abs(b.b) - Math.abs(a.b))[0];
+  $('#costs-h').textContent = `${big.raw} is the largest single item, at ${M(big.b)} per worker a year for EHMRs`;
+  $('#tot').innerHTML = [['Expected annual cost', w('n_cost'), w('e_cost')], ['Expected annual benefit', w('n_benefit'), w('e_benefit')], ['Net benefit', nN, eN]]
+    .map(t => `<div>${t[0]}<b><span class="n95">N95</span> ${M(t[1])}</b><b><span class="ehmr">EHMR</span> ${M(t[2])}</b></div>`).join('');
+
+  // break-even dots
+  const ps = [r.n_pstar, r.e_pstar].filter(x => typeof x === 'number');
+  const dmax = Math.min(1, Math.max(0.06, r.p_event, ...ps) * 1.2);
+  const px = v => Math.min(100, v / dmax * 100);
+  $('#dots').innerHTML = [['N95', r.n_pstar, 'n95'], ['EHMR', r.e_pstar, 'ehmr']].map(([n, v, c]) => {
+    if (typeof v !== 'number') return `<div class="dr"><b class="${c}">${n}</b><div><div class="dt"></div><div class="dl">Never breaks even: event costs exceed event benefits</div></div></div>`;
+    const verdict = r.p_event >= v ? `Breaks even at ${Pc(v, 2)}, so it pays at the input probability` : `Breaks even at ${Pc(v, 2)} a year`;
+    return `<div class="dr"><b class="${c}">${n}</b><div><div class="dt"><span class="m" style="left:${px(v)}%;background:var(--${c})"></span></div><div class="dl">${verdict}</div></div></div>`;
+  }).join('');
+  const pl = $('#pl'); pl.style.left = `calc(90px + (100% - 90px) * ${px(r.p_event) / 100})`;
+  $('#pll').textContent = `Input ${Pc(r.p_event, 1)}`;
+  $('#dax').innerHTML = ticks(0, dmax).map(t => `<span style="left:${t / dmax * 100}%">${Pc(t, t < 0.1 ? 0 : 0)}</span>`).join('');
+  const pays = ps.length && Math.min(...ps) <= r.p_event;
+  $('#pays-h').textContent = pays ? `At a ${Pc(r.p_event, 1)} annual pandemic risk, at least one stockpile pays for itself` :
+    ps.length ? `The annual pandemic risk would need to reach ${Pc(Math.min(...ps), 2)} for a stockpile to pay for itself` : 'Neither stockpile breaks even at any pandemic probability';
+
+  // sensitivity
+  const sens = PARAMS.filter(p => p.lo !== null).map((p, i) => {
+    const a = evaluate(Object.assign({}, S, {[p.k]: p.lo})), b = evaluate(Object.assign({}, S, {[p.k]: p.hi}));
+    return {p, i, lo: a, hi: b};
+  });
+  const mlab = {e_net_w: 'EHMR net benefit', adv_net_w: 'EHMR advantage over N95', n_net_w: 'N95 net benefit'};
+  $('#tabs').innerHTML = Object.entries(mlab).map(([k, t]) => `<button type="button" role="tab" data-m="${k}" aria-selected="${k === metric}">${t}</button>`).join('');
+  const ref = r[metric];
+  const top = sens.map(s => ({...s, a: s.lo[metric], b: s.hi[metric]})).sort((x, y) => (Math.abs(y.b - y.a) - Math.abs(x.b - x.a)) || (x.i - y.i)).slice(0, 12);
+  const tr = top.map(s => ({label: `${esc(s.p.label)}<small>${fmtIn(s.p, s.p.lo)} to ${fmtIn(s.p, s.p.hi)}</small>`, a: s.a, b: s.b,
+    tip: k => `${s.p.label} at its ${k === 'a' ? 'Low' : 'High'} value (${fmtIn(s.p, k === 'a' ? s.p.lo : s.p.hi)}): ${M(k === 'a' ? s.a : s.b)}`}));
+  let tlo = Math.min(ref, ...top.flatMap(s => [s.a, s.b])), thi = Math.max(ref, ...top.flatMap(s => [s.a, s.b]));
+  [tlo, thi] = pad(tlo, thi, $('#torn'));
+  $('#torn').innerHTML = bars(tr, ref, tlo, thi, ['lo', 'hi']);
+  axis($('#torn-ax'), tlo, thi, t => M(t, 0));
+  const t0 = top[0];
+  $('#drv-h').textContent = t0 ? `${t0.p.label} moves the ${mlab[metric]} most: ${M(Math.min(t0.a, t0.b))} to ${M(Math.max(t0.a, t0.b))} per worker a year (now ${M(ref)})` : 'What moves the result';
+
+  // policy levers
+  const L = levers(r, Lv);
+  const nd = (l, v) => typeof v === 'string' ? v : l.kind === 'usd' ? M(v) : l.kind === 'pp' ? `${F(1).format(v * 100)} pts` : l.kind === 'yn' ? v : Pc(v, 0);
+  for (const l of LEV) for (const t of ['n', 'e']) {
+    const ok = l.k === 'cut' ? 'loan' : l.k, wv = L[t].worth[ok], dv = L[t].needed[ok];
+    $(`[data-o="w-${t}-${l.k}"]`).textContent = l.k === 'ci' ? (Lv.ci === 'Yes' ? M(wv) : `${M(wv)} if Yes`) : M(wv);
+    $(`[data-o="d-${t}-${l.k}"]`).textContent = nd(l, dv);
+  }
+  $('#lsum').innerHTML = [['Net benefit before levers', 'before'], ['Value of the levers as set', 'value'], ['Net benefit with levers', 'after'], ['Societal net, same benefits', 'soc']]
+    .map(([t, k], i) => `<div class="${i === 2 ? 'k' : ''}">${t}<b><span class="n95">N95</span> ${M(L.n[k])}</b><b><span class="ehmr">EHMR</span> ${M(L.e[k])}</b></div>`).join('');
+  const closes = ['n', 'e'].filter(t => L[t].after >= 0).map(t => t === 'n' ? 'N95' : 'EHMR');
+  $('#lev-h').textContent = closes.length === 2 ? 'With these levers, both stockpiles break even for the firm'
+    : closes.length ? `With these levers, the ${closes[0]} stockpile breaks even for the firm`
+    : `Gap to break even: ${M(L.n.gap)} per worker a year for N95s, ${M(L.e.gap)} for EHMRs, before levers`;
+
+  // details
+  const det = [
+    ['Holding the stockpile'],
+    ['Initial procurement outlay', M(r.n_init, 0), M(r.e_init, 0)],
+    ['Units held', Nm(r.n_units), `${Nm(r.e_units)} (${Nm(r.e_face_units)} facepieces, ${Nm(r.e_filt_units)} filter pairs)`],
+    ['Storage volume', `${Nm(r.n_vol)} cu ft (${Nm(r.n_pallets, 1)} pallets)`, `${Nm(r.e_vol)} cu ft (${Nm(r.e_pallets, 1)} pallets)`],
+    ['Units expiring per year', Nm(r.n_exp_units), Nm(r.e_exp_units)],
+    ['Value written off at expiry per year', M(r.n_writeoff, 0), M(r.e_writeoff, 0)],
+    ['Share of a pandemic covered by stock', Pc(r.n_cov, 0), Pc(r.e_cov, 0)],
+    [`Results for ${Nm(N)} workers, per year`],
+    ['Total expected annual cost', M(r.n_cost, 0), M(r.e_cost, 0)],
+    ['Total expected annual benefit', M(r.n_benefit, 0), M(r.e_benefit, 0)],
+    ['Net annual benefit, employer', M(r.n_net, 0), M(r.e_net, 0)],
+    [`Net present value over ${Nm(r.horizon)} years`, M(r.n_npv, 0), M(r.e_npv, 0)],
+    ['Net annual benefit, society', M(r.n_soc_net, 0), M(r.e_soc_net, 0)],
+    ['Benefits the employer does not capture', M(r.n_gap, 0), M(r.e_gap, 0)],
+    ['Subsidy per worker for employer break-even', M(r.n_subsidy_w), M(r.e_subsidy_w)],
+    ['If a pandemic occurs'],
+    ['Work-acquired cases averted', Nm(r.n_cases, 1), Nm(r.e_cases, 1)],
+    ['Worker-days retained (illness and willingness)', Nm(r.n_days_ret), Nm(r.e_days_ret)],
+    ['Peak absenteeism, without a stockpile ' + Pc(r.b_peak, 1) + ', with one', Pc(r.n_peak, 1), Pc(r.e_peak, 1)],
+    ['Total benefit per event', M(r.n_B_event, 0), M(r.e_B_event, 0)]
+  ];
+  $('#det').innerHTML = `<thead><tr><th>Item</th><th class="v">N95 stockpile</th><th class="v">EHMR stockpile</th></tr></thead><tbody>` +
+    det.map(d => d.length === 1 ? `<tr><th colspan="3">${esc(d[0])}</th></tr>` : `<tr><td>${esc(d[0])}</td><td class="v">${esc(d[1])}</td><td class="v">${esc(d[2])}</td></tr>`).join('') + '</tbody>';
+  $('#det-sub').textContent = `For ${Nm(N)} covered workers.`;
+
+  syncInputs(); syncLev(); save();
+  window.__last = {r, L};
+}
+
+$('#tabs').addEventListener('click', e => { const b = e.target.closest('button[data-m]'); if (b) { metric = b.dataset.m; schedule(); } });
+$('#undo').addEventListener('click', () => { const h = hist.pop(); if (!h) return; const o = JSON.parse(h); S = o.S; Lv = o.L; $('#undo').disabled = !hist.length; schedule(); });
+$('#resetall').addEventListener('click', () => { snap(); S = Object.assign({}, base); Lv = Object.assign({}, LDEF); schedule(); });
+$('#copy').addEventListener('click', async () => {
+  const {r, L} = window.__last, N = r.N;
+  const chg = PARAMS.filter(p => S[p.k] !== base[p.k]).map(p => `- ${p.label}: ${fmtIn(p, S[p.k])} (default ${fmtIn(p, p.base)})`);
+  const lv = LEV.filter(l => Lv[l.k] !== LDEF[l.k]).map(l => `- ${l.label}: ${l.kind === 'yn' ? Lv[l.k] : l.kind === 'usd' ? M(Lv[l.k]) : Pc(Lv[l.k], 1)}`);
+  const txt = [$('#find').textContent + '.', '',
+    `Net benefit per worker per year, employer: N95 ${M(r.n_net / N)}, EHMR ${M(r.e_net / N)}`,
+    `Net benefit per worker per year, society: N95 ${M(r.n_soc_net / N)}, EHMR ${M(r.e_soc_net / N)}`,
+    `Benefit-cost ratio: N95 ${Nm(r.n_bcr, 2)}, EHMR ${Nm(r.e_bcr, 2)}`,
+    `Break-even annual pandemic probability: N95 ${typeof r.n_pstar === 'number' ? Pc(r.n_pstar, 2) : 'never'}, EHMR ${typeof r.e_pstar === 'number' ? Pc(r.e_pstar, 2) : 'never'}`,
+    '', chg.length ? 'Inputs changed from defaults:\n' + chg.join('\n') : 'All inputs at defaults.',
+    lv.length ? `\nPolicy levers (${Lv.view}):\n` + lv.join('\n') + `\nNet with levers: N95 ${M(L.n.after)}, EHMR ${M(L.e.after)}` : ''].join('\n');
+  const b = $('#copy');
+  try { await navigator.clipboard.writeText(txt); b.textContent = 'Copied'; } catch (e) { b.textContent = 'Copy blocked'; }
+  setTimeout(() => { b.textContent = 'Copy summary'; }, 1600);
+});
+run();
+let rw = innerWidth; const ro = new ResizeObserver(() => { if (Math.abs(innerWidth - rw) > 20) { rw = innerWidth; schedule(); } }); ro.observe(document.body);
+}
+</script>
+</body>
+</html>

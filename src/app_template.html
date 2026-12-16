@@ -1,0 +1,519 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PPE stockpile cost-benefit model</title>
+<meta name="claude:search" content="An interactive calculator that compares the yearly costs and benefits of an employer stockpile of disposable N95 masks with one of reusable elastomeric respirators. People change inputs with sliders and presets and see net benefit, break-even pandemic probability, cost and benefit bars, a tornado chart of the inputs that matter most, and the effect of policy incentives update live. A cost-benefit analysis tool with a dashboard layout.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Libre+Franklin:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffe3dc,#1c1512);--paper:light-dark(#fff7f4,#241b17);--card:light-dark(#ffffff,#2c221d);--ink:light-dark(#1a1817,#f4ebe6);--mute:light-dark(#5a4f4b,#c2b4ad);--rule:light-dark(#ecc8bd,#47372f);--n95:light-dark(#8a7f7a,#b3a7a1);--ehmr:light-dark(#0d7680,#4fbac3);--lo:light-dark(#c27c0e,#eaa64a);--hi:light-dark(#990f3d,#f2809f);--tint:light-dark(#fdeee9,#30251f)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:64px}
+body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.5 "Libre Franklin",system-ui,-apple-system,"Segoe UI",sans-serif;overflow-x:clip}
+a{color:var(--ehmr)}a:hover{color:var(--hi)}
+button,input,select{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--hi);outline-offset:2px}
+.wrap{max-width:1320px;margin:0 auto;padding:0 clamp(14px,3vw,32px)}
+.n95{color:var(--n95)}.ehmr{color:var(--ehmr)}.lo{color:var(--lo)}.hi{color:var(--hi)}
+.scroll{overflow-x:auto}.scroll a{flex:none}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+
+<style>
+.top{background:var(--bg);padding:22px 0 20px}
+.kick{margin:0 0 6px;font-size:14px;color:var(--mute)}
+h1{font-weight:800;font-size:clamp(28px,3.6vw,44px);line-height:1.08;margin:0 0 18px;max-width:30ch;min-height:2.1em}
+.kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+@media(max-width:900px){.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:480px){.kpis{gap:8px}.kpi{padding:10px}.kpi .pr b{font-size:21px}.kpi h2,.kpi p{font-size:12px}}
+.kpi{background:var(--card);border:1px solid var(--rule);border-radius:4px;padding:12px 14px}
+.kpi h2{font-size:14px;font-weight:600;color:var(--mute);margin:0 0 6px;line-height:1.3}
+.kpi .pr{display:grid;grid-template-columns:auto 1fr;align-items:baseline;gap:0 10px}
+.kpi .pr span{font-size:14px;font-weight:700}
+.kpi .pr b{font-size:26px;font-weight:800;text-align:end;font-variant-numeric:tabular-nums;line-height:1.25}
+.kpi p{margin:4px 0 0;font-size:13px;color:var(--mute)}
+</style>
+<header class="top">
+<div class="wrap">
+<p class="kick">PPE stockpile cost-benefit model · disposable N95s vs reusable elastomeric half-mask respirators (EHMRs) · per covered worker per year</p>
+<h1 id="find">Working out the results…</h1>
+<div class="kpis" id="kpis"></div>
+</div>
+</header>
+
+<style>
+nav.sec{background:var(--bg);border-top:1px solid var(--rule);border-bottom:1px solid var(--rule);position:sticky;top:0;z-index:5}
+nav.sec .wrap{display:flex;gap:4px 20px;white-space:nowrap;align-items:center}
+nav.sec a{display:inline-flex;align-items:center;min-height:44px;color:var(--ink);font-weight:600;font-size:15px;text-decoration:none;border-bottom:3px solid transparent}
+nav.sec a:hover{border-bottom-color:var(--ehmr)}
+nav.sec .sp{flex:1}
+.tb{display:inline-flex;align-items:center;justify-content:center;min-height:36px;padding:6px 12px;border:1px solid var(--rule);background:var(--card);border-radius:3px;font-weight:600;font-size:14px;cursor:pointer;flex:none}
+.tb:hover{border-color:var(--ink)}.tb:disabled{opacity:.45;cursor:default}
+</style>
+<nav class="sec" aria-label="Sections"><div class="wrap scroll">
+<a href="#inputs">Inputs</a><a href="#costs">Costs and benefits</a><a href="#pays">Break-even</a><a href="#drivers">What moves it</a><a href="#levers">Policy levers</a><a href="#details">Details</a>
+<span class="sp"></span>
+<button class="tb" id="undo" type="button" disabled>Undo</button>
+<button class="tb" id="resetall" type="button">Reset all</button>
+<button class="tb" id="copy" type="button">Copy summary</button>
+</div></nav>
+
+<style>
+.app{display:grid;grid-template-columns:minmax(300px,390px) minmax(0,1fr);gap:24px;align-items:start;padding-top:20px;padding-bottom:48px}
+@media(max-width:1000px){.app{grid-template-columns:minmax(0,1fr)}.app aside{order:2}.app main{order:1}}
+aside{background:var(--card);border:1px solid var(--rule);border-radius:4px}
+@media(min-width:1001px){aside{position:sticky;top:60px;max-height:calc(100vh - 72px);overflow:auto}}
+.ah{padding:14px 14px 10px;border-bottom:1px solid var(--rule);position:sticky;top:0;background:var(--card);z-index:2}
+.ah h2{font-size:20px;font-weight:800;margin:0 0 4px}
+.ah p{margin:0 0 10px;font-size:13px;color:var(--mute)}
+.pre{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px}
+.pre button{min-height:34px;padding:4px 10px;border:1px solid var(--rule);background:var(--paper);border-radius:999px;font-size:13px;font-weight:600;cursor:pointer}
+.pre button[aria-pressed=true]{background:var(--ehmr);border-color:var(--ehmr);color:light-dark(#fff,#0b1416)}
+#q{width:100%;min-height:44px;padding:8px 12px;font-size:16px;border:1px solid var(--rule);border-radius:3px;background:var(--paper)}
+details.grp{border-bottom:1px solid var(--rule)}
+details.grp summary{cursor:pointer;padding:12px 14px;font-weight:700;font-size:15px;list-style:none;display:flex;justify-content:space-between;gap:8px;min-height:44px;align-items:center}
+details.grp summary::-webkit-details-marker{display:none}
+details.grp summary::after{content:"+";font-weight:800;color:var(--mute)}
+details.grp[open] summary::after{content:"−"}
+details.grp summary small{font-weight:600;color:var(--hi);font-size:12px;margin-inline-start:auto}
+.in{padding:8px 14px 10px;border-top:1px solid var(--tint);border-inline-start:3px solid transparent}
+.in.chg{border-inline-start-color:var(--hi);background:var(--tint)}
+.lab{display:flex;gap:6px;align-items:flex-start;justify-content:space-between}
+.lab label{font-size:14px;font-weight:600;line-height:1.3;padding-top:4px}
+.ib{flex:none;width:30px;height:30px;border-radius:50%;border:1px solid var(--rule);background:var(--paper);font-size:13px;font-weight:700;cursor:pointer;color:var(--mute)}
+.ctl{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:8px;align-items:center;margin-top:4px}
+.ctl.nos{grid-template-columns:auto auto 1fr}
+input[type=range]{width:100%;height:32px;accent-color:var(--ehmr);margin:0}
+.num{display:flex;align-items:center;gap:4px}
+.num input{width:96px;min-height:36px;padding:4px 6px;border:1px solid var(--rule);border-radius:3px;background:var(--paper);font-size:16px;text-align:end;font-variant-numeric:tabular-nums}
+.num span{font-size:12px;color:var(--mute);max-width:84px;line-height:1.2}
+.rs{width:30px;height:30px;border:0;background:none;color:var(--hi);font-weight:800;cursor:pointer;visibility:hidden;font-size:16px}
+.in.chg .rs{visibility:visible}
+.nt{margin:6px 0 0;font-size:13px;color:var(--mute);line-height:1.45}
+</style>
+<div class="wrap app">
+<aside id="inputs" aria-label="Inputs">
+<div class="ah">
+<h2>Inputs</h2>
+<p>Change a value and every result updates. Inputs you change are marked and remembered in this browser.</p>
+<div class="pre" id="presets" role="group" aria-label="Scenario presets"></div>
+<input id="q" type="search" placeholder="Find an input" aria-label="Find an input" autocomplete="off">
+</div>
+<div id="groups"></div>
+</aside>
+
+<main>
+<style>
+main section{background:var(--card);border:1px solid var(--rule);border-radius:4px;padding:clamp(14px,2vw,22px);margin-bottom:20px}
+main h2{font-size:clamp(20px,2.2vw,26px);font-weight:800;line-height:1.15;margin:0 0 4px}
+.sub{margin:0 0 14px;font-size:14px;color:var(--mute);max-width:80ch}
+.bars{display:grid;gap:6px}
+.br{display:grid;grid-template-columns:minmax(120px,30%) minmax(0,1fr);gap:10px;align-items:center}
+.br .l{font-size:14px;line-height:1.25}
+.br .l small{display:block;color:var(--mute);font-size:12px}
+.tr{position:relative;height:30px}
+.tr .z{position:absolute;top:-3px;bottom:-3px;width:0;border-left:1.5px solid var(--ink)}
+.tr i{position:absolute;height:12px;border-radius:2px}
+.tr i.a{top:2px}.tr i.b{top:16px}
+.tr em{position:absolute;font-style:normal;font-size:12px;line-height:12px;white-space:nowrap;font-variant-numeric:tabular-nums;color:var(--mute)}
+.tr em.a{top:2px}.tr em.b{top:16px}
+.ax{display:grid;grid-template-columns:minmax(120px,30%) minmax(0,1fr);gap:10px;margin-top:4px}
+.ax div{position:relative;height:18px;font-size:12px;color:var(--mute)}
+.ax span{position:absolute;transform:translateX(-50%);white-space:nowrap}
+.tot{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:14px;border-top:2px solid var(--ink);padding-top:10px}
+.tot div{font-size:13px;color:var(--mute)}
+.tot b{display:block;font-size:17px;color:var(--ink);font-variant-numeric:tabular-nums}
+.tabs{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px}
+.tabs button{min-height:40px;padding:6px 12px;border:1px solid var(--rule);background:var(--paper);border-radius:3px;font-weight:600;font-size:14px;cursor:pointer}
+.tabs button[aria-selected=true]{background:var(--ink);color:var(--paper);border-color:var(--ink)}
+@media(max-width:600px){.br,.ax{grid-template-columns:minmax(0,1fr)}.ax div:first-child{display:none}.br .l{font-size:13px}}
+</style>
+<section id="costs">
+<h2 id="costs-h">Costs and benefits by component</h2>
+<p class="sub">Expected dollars per covered worker per year: costs to the left of zero, benefits to the right. <b class="n95">N95</b> on top, <b class="ehmr">EHMR</b> below.</p>
+<div class="bars" id="comp"></div>
+<div class="ax" id="comp-ax"><div></div><div></div></div>
+<div class="tot" id="tot"></div>
+</section>
+
+<style>
+.dots{display:grid;gap:4px;margin-top:8px}
+.dr{display:grid;grid-template-columns:80px minmax(0,1fr);gap:10px;align-items:start}
+.dr b{padding-top:3px}
+.dr b{font-size:14px}
+.dt{position:relative;height:26px;border-bottom:1px solid var(--rule)}
+.dl{font-size:13px;color:var(--mute);padding:2px 0 6px}
+.dt .m{position:absolute;top:5px;width:16px;height:16px;border-radius:50%;transform:translateX(-50%);border:2px solid var(--card)}
+.dt .t{position:absolute;top:8px;font-size:13px;white-space:nowrap;font-variant-numeric:tabular-nums}
+.dwrap{position:relative}
+.pl{position:absolute;top:0;bottom:0;border-left:2px dashed var(--ink);pointer-events:none}
+.pll{position:absolute;top:-22px;font-size:13px;font-weight:700;white-space:nowrap;transform:translateX(-50%)}
+.dax{position:relative;height:18px;margin-left:90px;font-size:12px;color:var(--mute)}
+.dax span{position:absolute;transform:translateX(-50%)}
+</style>
+<section id="pays">
+<h2 id="pays-h">When a stockpile pays for itself</h2>
+<p class="sub">Each dot is the annual pandemic probability at which the employer breaks even, with smoke-day benefits counted. The dashed line is the probability set in the inputs.</p>
+<div class="dwrap" style="margin-top:30px"><div class="dots" id="dots"></div><div class="pl" id="pl"><span class="pll" id="pll"></span></div></div>
+<div class="dax" id="dax"></div>
+</section>
+
+<section id="drivers">
+<h2 id="drv-h">What moves the result</h2>
+<p class="sub">Each input moved to its <b class="lo">Low</b> and then its <b class="hi">High</b> value, one at a time, with every other input as set. The black line is the current result. The 12 inputs with the widest swing are shown.</p>
+<div class="tabs" role="tablist" id="tabs"></div>
+<div class="bars" id="torn"></div>
+<div class="ax" id="torn-ax"><div></div><div></div></div>
+</section>
+
+<style>
+table{border-collapse:collapse;width:100%;font-size:14px;line-height:1.4}
+th{text-align:start;font-weight:700;padding:8px 10px;border-bottom:2px solid var(--ink);vertical-align:bottom;background:var(--tint)}
+td{padding:8px 10px;border-bottom:1px solid var(--rule);vertical-align:middle}
+td.v,th.v{text-align:end;font-variant-numeric:tabular-nums}
+#det td.v{white-space:nowrap}
+.lv{table-layout:fixed}
+.lv th{font-size:13px}
+.lv td:first-child{font-weight:600}
+.lv td small{display:block;font-weight:400;color:var(--mute);font-size:12px;line-height:1.35}
+.set{display:flex;align-items:center;gap:6px}
+.set input,.set select{min-height:40px;padding:4px 8px;border:1px solid var(--rule);border-radius:3px;background:var(--paper);font-size:16px;width:84px;text-align:end}
+.set select{width:auto;text-align:start}
+.set span{font-size:12px;color:var(--mute)}
+.lsum{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:0 0 16px}
+@media(max-width:700px){.lsum{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.lsum div{border-top:3px solid var(--rule);padding-top:6px;font-size:13px;color:var(--mute)}
+.lsum div.k{border-top-color:var(--ehmr)}
+.lsum b{display:block;font-size:15px;color:var(--ink);font-variant-numeric:tabular-nums}
+.view{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin-bottom:14px}
+.tw{overflow-x:auto}
+@media(max-width:700px){.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--rule)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:9em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:8.5em;margin-inline-start:-9em;white-space:normal;color:var(--mute);font-size:12px}.stack td:empty{display:none}}
+</style>
+<section id="levers">
+<h2 id="lev-h">Policy levers</h2>
+<p class="sub">Lever families from Pathway Policy Group (October 2025), plus program cost support from the project's gap register. Set any combination; dollar figures are per covered worker per year.</p>
+<div class="view"><div class="set"><label for="lv-view"><b>Benefits the firm counts</b></label><select id="lv-view"><option>Measurable only</option><option>All benefits</option></select></div><span class="sub" style="margin:0">Measurable only leaves out willingness to work and continuity of operations, which rest on assumptions.</span></div>
+<div class="lsum" id="lsum"></div>
+<div class="tw"><table class="lv stack" id="lvt"><colgroup><col style="width:30%"><col style="width:17%"><col><col><col><col></colgroup><thead><tr><th>Lever</th><th>Setting</th><th class="v">Worth to firm: N95</th><th class="v">Worth to firm: EHMR</th><th class="v">Needed alone to break even: N95</th><th class="v">Needed alone to break even: EHMR</th></tr></thead><tbody></tbody></table></div>
+</section>
+
+<section id="details">
+<h2>Details</h2>
+<p class="sub" id="det-sub">Totals for all covered workers.</p>
+<div class="tw"><table id="det"></table></div>
+</section>
+</main>
+</div>
+
+<style>
+footer{background:var(--bg);padding:22px 0 30px;font-size:14px;color:var(--mute)}
+footer p{margin:0 0 6px;max-width:90ch}
+</style>
+<footer><div class="wrap">
+<p>The calculations are the same formulas as the project's model spreadsheet, generated from one specification and checked against it. Expected values for a risk-neutral employer; willingness to work and continuity of operations carry most of the benefit and rest on assumptions to calibrate in Phase 2 interviews.</p>
+</div></footer>
+
+<script>
+/*MODEL*/
+</script>
+<script>
+{
+const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
+const BY = Object.fromEntries(PARAMS.map(p => [p.k, p]));
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const nf = {}, F = d => (nf[d] ||= new Intl.NumberFormat('en-US', {minimumFractionDigits: d, maximumFractionDigits: d}));
+const M = (x, d = 2) => { if (typeof x !== 'number' || !isFinite(x)) return 'n/a'; if (Math.abs(x) < 0.5 * 10 ** -d) x = 0; return (x < 0 ? '−$' : '$') + F(d).format(Math.abs(x)); };
+const Pc = (x, d = 1) => typeof x === 'number' && isFinite(x) ? F(d).format(x * 100) + '%' : String(x);
+const Nm = (x, d = 0) => typeof x === 'number' && isFinite(x) ? F(d).format(x) : 'n/a';
+const isPct = p => p.fmt.includes('%');
+const decs = p => { const m = p.fmt.match(/\.(0+)/); return m ? m[1].length : 0; };
+const disp = (p, v) => +(isPct(p) ? v * 100 : v).toFixed(decs(p) + 3);
+const fromDisp = (p, d) => isPct(p) ? d / 100 : d;
+const fmtIn = (p, v) => isPct(p) ? Pc(v, decs(p)) : p.fmt.includes('$') ? M(v, decs(p)) : Nm(v, decs(p));
+
+const LDEF = {view: 'Measurable only', tax: 0, reimb: 0, grant: 0, cut: 0, buy: 0, liab: 0, pen: 0, prog: 0, ci: 'No'};
+const LEV = [
+  {k: 'tax', label: 'Tax credit on stockpile purchases', kind: 'pct', unit: '% of purchase cost', note: 'Credit on replacement purchases and post-event restocking.'},
+  {k: 'reimb', label: 'Agency reimbursement of holding costs', kind: 'pct', unit: '% of holding costs', note: 'A CMS-style payment adjustment covering replacement, storage and inventory management.'},
+  {k: 'grant', label: 'Grant per covered worker', kind: 'usd', unit: '$ per worker per year', note: 'Grants and cooperative agreements paid to the employer.'},
+  {k: 'cut', label: 'Low-interest public loan', kind: 'pp', unit: "points below the firm's cost of capital", note: 'Lowers the rate used to annualize purchases.'},
+  {k: 'buy', label: 'Buyback guarantee for expiring stock', kind: 'pct', unit: '% of purchase price paid at expiry', note: 'Market guarantee. A vendor-managed subscription works like full rotation plus a fee: test it with the rotation inputs.'},
+  {k: 'liab', label: 'Liability protection conditioned on stockpiling', kind: 'usd', unit: 'expected claims avoided, $ per worker per year', note: 'PREP Act model: worth only what the firm expects to save.'},
+  {k: 'pen', label: 'Mandate with penalties', kind: 'usd', unit: 'expected penalty avoided, $ per worker per year', note: 'Worker protection standards and state requirements, valued by the expected penalty.'},
+  {k: 'prog', label: 'Program cost support', kind: 'pct', unit: '% of fit testing, training, cleaning and medical evaluation', note: "Not in Pathway's list: support for program costs, where most EHMR costs fall."},
+  {k: 'ci', label: 'Critical infrastructure planning', kind: 'yn', unit: 'leads the firm to count willingness and continuity', note: 'CISA IRPF. No direct dollar value; it makes continuity value visible to the firm.'}
+];
+const KEY = ['p_event', 'OR_ehmr', 'OR_n95', 'conv', 'c_fit', 'ready', 'n95_day', 'p_n95', 't_clean', 'smoke_days'];
+const PRESETS = [
+  {name: 'Base case', set: {}},
+  {name: 'Office-based firm', set: {smoke_days: 0}},
+  {name: 'Outdoor workforce, West', set: {smoke_days: 12, smoke_share: 1}},
+  {name: 'Routine respirator use', set: {rot_n95: 0.4, ready: 0}},
+  {name: 'High-exposure roles', set: {n95_day: 3, w_share: 0.5}},
+  {name: 'Long event', set: {D_event: 250, Ds_ehmr: 250}}
+];
+const base = baseParams();
+let S = Object.assign({}, base), Lv = Object.assign({}, LDEF), hist = [], metric = 'e_net_w';
+const STORE = 'ppe-cba-app-v1';
+try {
+  const saved = JSON.parse(localStorage.getItem(STORE) || 'null');
+  if (saved && saved.S) for (const k in saved.S) if (k in base && typeof saved.S[k] === 'number' && isFinite(saved.S[k])) S[k] = saved.S[k];
+  if (saved && saved.L) for (const k in saved.L) if (k in LDEF && typeof saved.L[k] === typeof LDEF[k]) Lv[k] = saved.L[k];
+  if (saved && ['e_net_w', 'adv_net_w', 'n_net_w'].includes(saved.metric)) metric = saved.metric;
+} catch (e) {}
+const save = () => { try { localStorage.setItem(STORE, JSON.stringify({S, L: Lv, metric})); } catch (e) {} };
+const snap = () => { hist.push(JSON.stringify({S, L: Lv})); if (hist.length > 100) hist.shift(); $('#undo').disabled = false; };
+
+// ---------- inputs panel
+const row = (p, g) => {
+  const id = `${g}-${p.k}`, has = p.lo !== null;
+  const lo = has ? Math.min(p.lo, p.base) : 0, hi = has ? Math.max(p.hi, p.base) : 0, st = 10 ** -decs(p);
+  const range = has ? `<input type="range" id="r${id}" data-k="${p.k}" min="${disp(p, lo)}" max="${disp(p, hi)}" step="${st}" aria-label="${esc(p.label)}">` : '';
+  const def = `Default ${fmtIn(p, p.base)}` + (has ? `; tested from ${fmtIn(p, p.lo)} to ${fmtIn(p, p.hi)}` : '');
+  return `<div class="in" data-k="${p.k}" data-s="${esc(p.label.toLowerCase())}"><div class="lab"><label for="i${id}">${esc(p.label)}</label><button class="ib" type="button" aria-expanded="false" aria-controls="n${id}" title="Source and range">i</button></div>
+<div class="ctl${has ? '' : ' nos'}">${range}<span class="num"><input type="number" id="i${id}" data-k="${p.k}" step="${st}" min="0"${isPct(p) ? ' max="100"' : ''} inputmode="decimal"><span>${esc(isPct(p) ? p.unit : p.unit)}</span></span><button class="rs" type="button" data-k="${p.k}" title="Reset to default" aria-label="Reset ${esc(p.label)} to default">↺</button></div>
+<p class="nt" id="n${id}" hidden>${esc(p.note)} ${esc(def)}.</p></div>`;
+};
+const secs = [...new Set(PARAMS.map(p => p.sec))];
+$('#groups').innerHTML = `<details class="grp key" open><summary>Inputs that matter most <small data-c="key"></small></summary>${KEY.map(k => row(BY[k], 'k')).join('')}</details>` +
+  secs.map((s, i) => `<details class="grp" data-g="${i}"><summary>${esc(s)} <small data-c="${i}"></small></summary>${PARAMS.filter(p => p.sec === s).map(p => row(p, 'g' + i)).join('')}</details>`).join('');
+$('#presets').innerHTML = PRESETS.map((p, i) => `<button type="button" data-p="${i}" aria-pressed="false">${esc(p.name)}</button>`).join('');
+
+const syncInputs = () => {
+  for (const el of $$('#groups input[data-k]')) {
+    const p = BY[el.dataset.k];
+    if (document.activeElement !== el || el.type === 'range') el.value = disp(p, S[p.k]);
+  }
+  for (const r of $$('#groups .in')) r.classList.toggle('chg', S[r.dataset.k] !== base[r.dataset.k]);
+  for (const sm of $$('#groups small[data-c]')) {
+    const box = sm.closest('details'), n = box.querySelectorAll('.in.chg').length;
+    sm.textContent = n ? `${n} changed` : '';
+  }
+  for (const b of $$('#presets button')) {
+    const pr = PRESETS[+b.dataset.p], want = Object.assign({}, base, pr.set);
+    b.setAttribute('aria-pressed', String(PARAMS.every(p => S[p.k] === want[p.k])));
+  }
+};
+const clamp = (p, v) => Math.max(0, isPct(p) ? Math.min(1, v) : v);
+let gesture = false;
+$('#groups').addEventListener('input', e => {
+  const el = e.target, k = el.dataset && el.dataset.k;
+  if (!k || el.value === '') return;
+  const v = parseFloat(el.value);
+  if (!isFinite(v)) return;
+  if (!gesture) { snap(); gesture = true; }
+  S[k] = clamp(BY[k], fromDisp(BY[k], v));
+  schedule();
+});
+$('#groups').addEventListener('change', e => { gesture = false; if (e.target.type === 'number') syncInputs(); });
+$('#groups').addEventListener('click', e => {
+  const b = e.target.closest('button');
+  if (!b) return;
+  if (b.classList.contains('rs')) { snap(); S[b.dataset.k] = base[b.dataset.k]; schedule(); }
+  if (b.classList.contains('ib')) { const n = document.getElementById(b.getAttribute('aria-controls')); n.hidden = !n.hidden; b.setAttribute('aria-expanded', String(!n.hidden)); }
+});
+$('#presets').addEventListener('click', e => {
+  const b = e.target.closest('button[data-p]');
+  if (!b) return;
+  snap(); S = Object.assign({}, base, PRESETS[+b.dataset.p].set); schedule();
+});
+$('#q').addEventListener('input', () => {
+  const q = $('#q').value.trim().toLowerCase();
+  $('.grp.key').hidden = !!q;
+  for (const d of $$('.grp:not(.key)')) {
+    let any = false;
+    for (const r of d.querySelectorAll('.in')) { const ok = !q || r.dataset.s.includes(q) || r.dataset.k.toLowerCase().includes(q); r.hidden = !ok; any ||= ok; }
+    d.hidden = !any; if (q) d.open = true;
+  }
+});
+
+// ---------- policy levers table
+$('#lvt tbody').innerHTML = LEV.map(l => {
+  const ctl = l.kind === 'yn' ? `<select id="lv-${l.k}" aria-label="${esc(l.label)}"><option>No</option><option>Yes</option></select>`
+    : `<input type="number" id="lv-${l.k}" min="0" ${l.kind === 'usd' ? 'step="1"' : l.kind === 'pp' ? 'step="0.1" max="20"' : 'step="1" max="100"'} inputmode="decimal" aria-label="${esc(l.label)}"><span>${l.kind === 'usd' ? '$' : l.kind === 'pp' ? 'pts' : '%'}</span>`;
+  return `<tr><td>${esc(l.label)}<small>${esc(l.unit)}. ${esc(l.note)}</small></td><td><div class="set">${ctl}</div></td><td class="v" data-o="w-n-${l.k}"></td><td class="v" data-o="w-e-${l.k}"></td><td class="v" data-o="d-n-${l.k}"></td><td class="v" data-o="d-e-${l.k}"></td></tr>`;
+}).join('');
+const levScale = l => l.kind === 'usd' ? 1 : 100;
+const syncLev = () => {
+  $('#lv-view').value = Lv.view;
+  for (const l of LEV) { const el = $('#lv-' + l.k); if (document.activeElement !== el) el.value = l.kind === 'yn' ? Lv[l.k] : +(Lv[l.k] * levScale(l)).toFixed(4); }
+};
+$('#levers').addEventListener('input', e => {
+  const el = e.target;
+  if (el.id === 'lv-view') { snap(); Lv.view = el.value; return schedule(); }
+  const l = LEV.find(x => 'lv-' + x.k === el.id);
+  if (!l) return;
+  snap();
+  if (l.kind === 'yn') Lv.ci = el.value;
+  else { const v = parseFloat(el.value); if (!isFinite(v)) return; let x = Math.max(0, v / levScale(l)); if (l.kind === 'pct') x = Math.min(1, x); if (l.kind === 'pp') x = Math.min(0.2, x); Lv[l.k] = x; }
+  schedule();
+});
+
+// ---------- outputs
+const COMP = [['Replacement at expiry', 'cap', -1], ['Warehouse storage', 'store', -1], ['Inventory management', 'mgmt', -1], ['Readiness program', 'ready', -1],
+  ['Pandemic-time costs', 'event_ann', -1], ['Wildfire-season use', 'smoke_cost', -1], ['Lost workdays avoided', 'B_days', 1, 1], ["Workers' comp avoided", 'B_wc', 1, 1],
+  ['Willingness to work', 'B_will', 1, 1], ['Continuity of operations', 'B_cont', 1, 1], ['Emergency buying avoided', 'B_jit', 1, 1], ['Smoke-day output protected', 'B_smoke', 1]];
+const ticks = (lo, hi, n = 5) => {
+  const span = hi - lo || 1, p = 10 ** Math.floor(Math.log10(span / n)), stp = p * [1, 2, 2.5, 5, 10].find(m => m * p * n >= span);
+  const out = []; for (let t = Math.ceil(lo / stp) * stp; t <= hi + 1e-9; t += stp) out.push(+t.toFixed(10)); return out;
+};
+// two bars per row from a reference value; labels sit outside the bar end, inside the track
+function bars(rows, ref, lo, hi, cls) {
+  const x = v => (v - lo) / (hi - lo) * 100;
+  return rows.map(r => {
+    const seg = (v, k, c) => {
+      const a = x(Math.min(v, ref)), b = x(Math.max(v, ref)), right = v >= ref;
+      const lab = right ? `left:calc(${b}% + 4px)` : `right:calc(${100 - a}% + 4px)`;
+      return `<i class="${k}" style="left:${a}%;width:${Math.max(b - a, 0.3)}%;background:var(--${c})" title="${esc(r.tip(k))}"></i><em class="${k}" style="${lab}">${M(v)}</em>`;
+    };
+    return `<div class="br"><div class="l">${r.label}</div><div class="tr"><span class="z" style="left:${x(ref)}%"></span>${seg(r.a, 'a', cls[0])}${seg(r.b, 'b', cls[1])}</div></div>`;
+  }).join('');
+}
+const axis = (el, lo, hi, f) => { el.querySelector('div:last-child').innerHTML = ticks(lo, hi).map(t => `<span style="left:${(t - lo) / (hi - lo) * 100}%">${f(t)}</span>`).join(''); };
+const trackW = el => el.clientWidth * (innerWidth <= 600 ? 1 : 0.7) - 10;
+const pad = (lo, hi, el) => { const w = trackW(el), k = Math.min(0.6, Math.max(0.12, 64 / Math.max(80, w - 128))), s = (hi - lo) || 1; return [lo - s * k, hi + s * k]; };
+
+let raf = 0;
+function schedule() { if (!raf) raf = requestAnimationFrame(() => { raf = 0; run(); }); }
+function run() {
+  const r = evaluate(S), N = r.N, w = k => r[k] / N;
+  const nN = w('n_net'), eN = w('e_net');
+  // headline
+  const best = eN >= nN ? 'EHMR' : 'N95', other = best === 'EHMR' ? 'N95' : 'EHMR', bv = Math.max(nN, eN), gapv = Math.abs(eN - nN);
+  $('#find').textContent = bv >= 0
+    ? `An ${best} stockpile pays for itself at these inputs, netting ${M(bv)} per worker a year, ${M(gapv)} more than ${other}s`
+    : `Neither stockpile pays for itself for the employer at these inputs; ${best}s come closer by ${M(gapv)} per worker a year`;
+  const pv = x => typeof x === 'number' ? Pc(x, 2) : 'never';
+  const kp = [
+    ['Net benefit per worker per year, employer', M(nN), M(eN), 'All benefits counted; Policy levers shows measurable benefits only'],
+    ['Net benefit per worker per year, society', M(w('n_soc_net')), M(w('e_soc_net')), 'Adds medical costs, deaths at the value per statistical life and onward cases'],
+    ['Benefit-cost ratio, employer', Nm(r.n_bcr, 2), Nm(r.e_bcr, 2), 'Above 1.00 pays for itself'],
+    ['Break-even annual pandemic probability', pv(r.n_pstar), pv(r.e_pstar), `Probability set in the inputs: ${Pc(r.p_event, 1)}`]
+  ];
+  $('#kpis').innerHTML = kp.map(k => `<div class="kpi"><h2>${k[0]}</h2><div class="pr"><span class="n95">N95</span><b>${k[1]}</b><span class="ehmr">EHMR</span><b>${k[2]}</b></div><p>${k[3]}</p></div>`).join('');
+
+  // components
+  const cr = COMP.map(([label, key, sg, pe]) => {
+    const g = t => sg * (pe ? r.p_event : 1) * r[t + '_' + key] / N;
+    return {label: esc(label), raw: label, a: g('n'), b: g('e'), tip: k => `${label}, ${k === 'a' ? 'N95' : 'EHMR'}: ${M(k === 'a' ? g('n') : g('e'))} per worker per year`};
+  });
+  let lo = Math.min(0, ...cr.flatMap(c => [c.a, c.b])), hi = Math.max(0, ...cr.flatMap(c => [c.a, c.b]));
+  [lo, hi] = pad(lo, hi, $('#comp'));
+  $('#comp').innerHTML = bars(cr, 0, lo, hi, ['n95', 'ehmr']);
+  axis($('#comp-ax'), lo, hi, t => M(t, 0));
+  const big = cr.slice().sort((a, b) => Math.abs(b.b) - Math.abs(a.b))[0];
+  $('#costs-h').textContent = `${big.raw} is the largest single item, at ${M(big.b)} per worker a year for EHMRs`;
+  $('#tot').innerHTML = [['Expected annual cost', w('n_cost'), w('e_cost')], ['Expected annual benefit', w('n_benefit'), w('e_benefit')], ['Net benefit', nN, eN]]
+    .map(t => `<div>${t[0]}<b><span class="n95">N95</span> ${M(t[1])}</b><b><span class="ehmr">EHMR</span> ${M(t[2])}</b></div>`).join('');
+
+  // break-even dots
+  const ps = [r.n_pstar, r.e_pstar].filter(x => typeof x === 'number');
+  const dmax = Math.min(1, Math.max(0.06, r.p_event, ...ps) * 1.2);
+  const px = v => Math.min(100, v / dmax * 100);
+  $('#dots').innerHTML = [['N95', r.n_pstar, 'n95'], ['EHMR', r.e_pstar, 'ehmr']].map(([n, v, c]) => {
+    if (typeof v !== 'number') return `<div class="dr"><b class="${c}">${n}</b><div><div class="dt"></div><div class="dl">Never breaks even: event costs exceed event benefits</div></div></div>`;
+    const verdict = r.p_event >= v ? `Breaks even at ${Pc(v, 2)}, so it pays at the input probability` : `Breaks even at ${Pc(v, 2)} a year`;
+    return `<div class="dr"><b class="${c}">${n}</b><div><div class="dt"><span class="m" style="left:${px(v)}%;background:var(--${c})"></span></div><div class="dl">${verdict}</div></div></div>`;
+  }).join('');
+  const pl = $('#pl'); pl.style.left = `calc(90px + (100% - 90px) * ${px(r.p_event) / 100})`;
+  $('#pll').textContent = `Input ${Pc(r.p_event, 1)}`;
+  $('#dax').innerHTML = ticks(0, dmax).map(t => `<span style="left:${t / dmax * 100}%">${Pc(t, t < 0.1 ? 0 : 0)}</span>`).join('');
+  const pays = ps.length && Math.min(...ps) <= r.p_event;
+  $('#pays-h').textContent = pays ? `At a ${Pc(r.p_event, 1)} annual pandemic risk, at least one stockpile pays for itself` :
+    ps.length ? `The annual pandemic risk would need to reach ${Pc(Math.min(...ps), 2)} for a stockpile to pay for itself` : 'Neither stockpile breaks even at any pandemic probability';
+
+  // sensitivity
+  const sens = PARAMS.filter(p => p.lo !== null).map((p, i) => {
+    const a = evaluate(Object.assign({}, S, {[p.k]: p.lo})), b = evaluate(Object.assign({}, S, {[p.k]: p.hi}));
+    return {p, i, lo: a, hi: b};
+  });
+  const mlab = {e_net_w: 'EHMR net benefit', adv_net_w: 'EHMR advantage over N95', n_net_w: 'N95 net benefit'};
+  $('#tabs').innerHTML = Object.entries(mlab).map(([k, t]) => `<button type="button" role="tab" data-m="${k}" aria-selected="${k === metric}">${t}</button>`).join('');
+  const ref = r[metric];
+  const top = sens.map(s => ({...s, a: s.lo[metric], b: s.hi[metric]})).sort((x, y) => (Math.abs(y.b - y.a) - Math.abs(x.b - x.a)) || (x.i - y.i)).slice(0, 12);
+  const tr = top.map(s => ({label: `${esc(s.p.label)}<small>${fmtIn(s.p, s.p.lo)} to ${fmtIn(s.p, s.p.hi)}</small>`, a: s.a, b: s.b,
+    tip: k => `${s.p.label} at its ${k === 'a' ? 'Low' : 'High'} value (${fmtIn(s.p, k === 'a' ? s.p.lo : s.p.hi)}): ${M(k === 'a' ? s.a : s.b)}`}));
+  let tlo = Math.min(ref, ...top.flatMap(s => [s.a, s.b])), thi = Math.max(ref, ...top.flatMap(s => [s.a, s.b]));
+  [tlo, thi] = pad(tlo, thi, $('#torn'));
+  $('#torn').innerHTML = bars(tr, ref, tlo, thi, ['lo', 'hi']);
+  axis($('#torn-ax'), tlo, thi, t => M(t, 0));
+  const t0 = top[0];
+  $('#drv-h').textContent = t0 ? `${t0.p.label} moves the ${mlab[metric]} most: ${M(Math.min(t0.a, t0.b))} to ${M(Math.max(t0.a, t0.b))} per worker a year (now ${M(ref)})` : 'What moves the result';
+
+  // policy levers
+  const L = levers(r, Lv);
+  const nd = (l, v) => typeof v === 'string' ? v : l.kind === 'usd' ? M(v) : l.kind === 'pp' ? `${F(1).format(v * 100)} pts` : l.kind === 'yn' ? v : Pc(v, 0);
+  for (const l of LEV) for (const t of ['n', 'e']) {
+    const ok = l.k === 'cut' ? 'loan' : l.k, wv = L[t].worth[ok], dv = L[t].needed[ok];
+    $(`[data-o="w-${t}-${l.k}"]`).textContent = l.k === 'ci' ? (Lv.ci === 'Yes' ? M(wv) : `${M(wv)} if Yes`) : M(wv);
+    $(`[data-o="d-${t}-${l.k}"]`).textContent = nd(l, dv);
+  }
+  $('#lsum').innerHTML = [['Net benefit before levers', 'before'], ['Value of the levers as set', 'value'], ['Net benefit with levers', 'after'], ['Societal net, same benefits', 'soc']]
+    .map(([t, k], i) => `<div class="${i === 2 ? 'k' : ''}">${t}<b><span class="n95">N95</span> ${M(L.n[k])}</b><b><span class="ehmr">EHMR</span> ${M(L.e[k])}</b></div>`).join('');
+  const closes = ['n', 'e'].filter(t => L[t].after >= 0).map(t => t === 'n' ? 'N95' : 'EHMR');
+  $('#lev-h').textContent = closes.length === 2 ? 'With these levers, both stockpiles break even for the firm'
+    : closes.length ? `With these levers, the ${closes[0]} stockpile breaks even for the firm`
+    : `Gap to break even: ${M(L.n.gap)} per worker a year for N95s, ${M(L.e.gap)} for EHMRs, before levers`;
+
+  // details
+  const det = [
+    ['Holding the stockpile'],
+    ['Initial procurement outlay', M(r.n_init, 0), M(r.e_init, 0)],
+    ['Units held', Nm(r.n_units), `${Nm(r.e_units)} (${Nm(r.e_face_units)} facepieces, ${Nm(r.e_filt_units)} filter pairs)`],
+    ['Storage volume', `${Nm(r.n_vol)} cu ft (${Nm(r.n_pallets, 1)} pallets)`, `${Nm(r.e_vol)} cu ft (${Nm(r.e_pallets, 1)} pallets)`],
+    ['Units expiring per year', Nm(r.n_exp_units), Nm(r.e_exp_units)],
+    ['Value written off at expiry per year', M(r.n_writeoff, 0), M(r.e_writeoff, 0)],
+    ['Share of a pandemic covered by stock', Pc(r.n_cov, 0), Pc(r.e_cov, 0)],
+    [`Results for ${Nm(N)} workers, per year`],
+    ['Total expected annual cost', M(r.n_cost, 0), M(r.e_cost, 0)],
+    ['Total expected annual benefit', M(r.n_benefit, 0), M(r.e_benefit, 0)],
+    ['Net annual benefit, employer', M(r.n_net, 0), M(r.e_net, 0)],
+    [`Net present value over ${Nm(r.horizon)} years`, M(r.n_npv, 0), M(r.e_npv, 0)],
+    ['Net annual benefit, society', M(r.n_soc_net, 0), M(r.e_soc_net, 0)],
+    ['Benefits the employer does not capture', M(r.n_gap, 0), M(r.e_gap, 0)],
+    ['Subsidy per worker for employer break-even', M(r.n_subsidy_w), M(r.e_subsidy_w)],
+    ['If a pandemic occurs'],
+    ['Work-acquired cases averted', Nm(r.n_cases, 1), Nm(r.e_cases, 1)],
+    ['Worker-days retained (illness and willingness)', Nm(r.n_days_ret), Nm(r.e_days_ret)],
+    ['Peak absenteeism, without a stockpile ' + Pc(r.b_peak, 1) + ', with one', Pc(r.n_peak, 1), Pc(r.e_peak, 1)],
+    ['Total benefit per event', M(r.n_B_event, 0), M(r.e_B_event, 0)]
+  ];
+  $('#det').innerHTML = `<thead><tr><th>Item</th><th class="v">N95 stockpile</th><th class="v">EHMR stockpile</th></tr></thead><tbody>` +
+    det.map(d => d.length === 1 ? `<tr><th colspan="3">${esc(d[0])}</th></tr>` : `<tr><td>${esc(d[0])}</td><td class="v">${esc(d[1])}</td><td class="v">${esc(d[2])}</td></tr>`).join('') + '</tbody>';
+  $('#det-sub').textContent = `For ${Nm(N)} covered workers.`;
+
+  syncInputs(); syncLev(); save();
+  window.__last = {r, L};
+}
+
+$('#tabs').addEventListener('click', e => { const b = e.target.closest('button[data-m]'); if (b) { metric = b.dataset.m; schedule(); } });
+$('#undo').addEventListener('click', () => { const h = hist.pop(); if (!h) return; const o = JSON.parse(h); S = o.S; Lv = o.L; $('#undo').disabled = !hist.length; schedule(); });
+$('#resetall').addEventListener('click', () => { snap(); S = Object.assign({}, base); Lv = Object.assign({}, LDEF); schedule(); });
+$('#copy').addEventListener('click', async () => {
+  const {r, L} = window.__last, N = r.N;
+  const chg = PARAMS.filter(p => S[p.k] !== base[p.k]).map(p => `- ${p.label}: ${fmtIn(p, S[p.k])} (default ${fmtIn(p, p.base)})`);
+  const lv = LEV.filter(l => Lv[l.k] !== LDEF[l.k]).map(l => `- ${l.label}: ${l.kind === 'yn' ? Lv[l.k] : l.kind === 'usd' ? M(Lv[l.k]) : Pc(Lv[l.k], 1)}`);
+  const txt = [$('#find').textContent + '.', '',
+    `Net benefit per worker per year, employer: N95 ${M(r.n_net / N)}, EHMR ${M(r.e_net / N)}`,
+    `Net benefit per worker per year, society: N95 ${M(r.n_soc_net / N)}, EHMR ${M(r.e_soc_net / N)}`,
+    `Benefit-cost ratio: N95 ${Nm(r.n_bcr, 2)}, EHMR ${Nm(r.e_bcr, 2)}`,
+    `Break-even annual pandemic probability: N95 ${typeof r.n_pstar === 'number' ? Pc(r.n_pstar, 2) : 'never'}, EHMR ${typeof r.e_pstar === 'number' ? Pc(r.e_pstar, 2) : 'never'}`,
+    '', chg.length ? 'Inputs changed from defaults:\n' + chg.join('\n') : 'All inputs at defaults.',
+    lv.length ? `\nPolicy levers (${Lv.view}):\n` + lv.join('\n') + `\nNet with levers: N95 ${M(L.n.after)}, EHMR ${M(L.e.after)}` : ''].join('\n');
+  const b = $('#copy');
+  try { await navigator.clipboard.writeText(txt); b.textContent = 'Copied'; } catch (e) { b.textContent = 'Copy blocked'; }
+  setTimeout(() => { b.textContent = 'Copy summary'; }, 1600);
+});
+run();
+let rw = innerWidth; const ro = new ResizeObserver(() => { if (Math.abs(innerWidth - rw) > 20) { rw = innerWidth; schedule(); } }); ro.observe(document.body);
+}
+</script>
+</body>
+</html>
