@@ -9,7 +9,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Libre+Franklin:wght@400;600;700;800&display=swap" rel="stylesheet">
 <style>
-:root{color-scheme:light dark;--bg:light-dark(#ffe3dc,#1c1512);--paper:light-dark(#fff7f4,#241b17);--card:light-dark(#ffffff,#2c221d);--ink:light-dark(#1a1817,#f4ebe6);--mute:light-dark(#5a4f4b,#c2b4ad);--rule:light-dark(#ecc8bd,#47372f);--n95:light-dark(#8a7f7a,#b3a7a1);--ehmr:light-dark(#0d7680,#4fbac3);--lo:light-dark(#c27c0e,#eaa64a);--hi:light-dark(#990f3d,#f2809f);--tint:light-dark(#fdeee9,#30251f)}
+:root{color-scheme:light dark;--bg:light-dark(#ffe3dc,#1c1512);--paper:light-dark(#fff7f4,#241b17);--card:light-dark(#ffffff,#2c221d);--ink:light-dark(#1a1817,#f4ebe6);--mute:light-dark(#5a4f4b,#c2b4ad);--rule:light-dark(#ecc8bd,#47372f);--n95:light-dark(#8a7f7a,#b3a7a1);--ehmr:light-dark(#0d7680,#4fbac3);--lo:light-dark(#c27c0e,#eaa64a);--hi:light-dark(#990f3d,#f2809f);--tint:light-dark(#fdeee9,#30251f);--loss:light-dark(#d8aea3,#7a554c)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 html{scroll-padding-top:64px}
@@ -58,7 +58,7 @@ nav.sec .sp{flex:1}
 .tb:hover{border-color:var(--ink)}.tb:disabled{opacity:.45;cursor:default}
 </style>
 <nav class="sec" aria-label="Sections"><div class="wrap scroll">
-<a href="#inputs">Inputs</a><a href="#costs">Costs and benefits</a><a href="#pays">Break-even</a><a href="#drivers">What moves it</a><a href="#levers">Policy levers</a><a href="#details">Details</a>
+<a href="#inputs">Inputs</a><a href="#options">Three options</a><a href="#costs">Costs and benefits</a><a href="#pays">Break-even</a><a href="#drivers">What moves it</a><a href="#levers">Policy levers</a><a href="#details">Details</a>
 <span class="sp"></span>
 <button class="tb" id="undo" type="button" disabled>Undo</button>
 <button class="tb" id="resetall" type="button">Reset all</button>
@@ -135,6 +135,29 @@ main h2{font-size:clamp(20px,2.2vw,26px);font-weight:800;line-height:1.15;margin
 .tabs button[aria-selected=true]{background:var(--ink);color:var(--paper);border-color:var(--ink)}
 @media(max-width:600px){.br,.ax{grid-template-columns:minmax(0,1fr)}.ax div:first-child{display:none}.br .l{font-size:13px}}
 </style>
+<style>
+.opt{display:grid;gap:12px;margin-top:6px}
+.or{display:grid;grid-template-columns:minmax(110px,22%) minmax(0,1fr);gap:12px;align-items:center}
+.or .l{font-size:15px;font-weight:700;line-height:1.25}
+.or .l small{display:block;font-weight:400;font-size:12px;color:var(--mute)}
+.ob{position:relative;height:30px}
+.ob i{position:absolute;top:0;height:30px}
+.ob i.c{border-radius:2px 0 0 2px}.ob i.x{background:var(--loss);border-radius:0 2px 2px 0}
+.ob em{position:absolute;top:6px;font-style:normal;font-size:14px;font-weight:700;white-space:nowrap;font-variant-numeric:tabular-nums}
+.ob em b{font-weight:700;color:var(--hi);margin-inline-start:6px}
+.lk{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:13px;color:var(--mute);margin:12px 0 6px}
+.lk span::before{content:"";display:inline-block;width:12px;height:12px;border-radius:2px;margin-inline-end:6px;vertical-align:-1px;background:var(--c)}
+#ot{margin-top:10px}
+@media(max-width:600px){.or{grid-template-columns:minmax(0,1fr);gap:4px}}
+</style>
+<section id="options">
+<h2 id="opt-h">Three options</h2>
+<p class="sub">Expected cost to the employer per covered worker per year: what a stockpile costs plus the losses that remain. Having no stockpile costs nothing to hold but leaves the largest losses. The lowest total is the best buy.</p>
+<div class="opt" id="opt"></div>
+<div class="lk"><span style="--c:var(--n95)">N95 stockpile costs</span><span style="--c:var(--ehmr)">EHMR stockpile costs</span><span style="--c:var(--loss)">Losses that remain</span></div>
+<div class="tw"><table id="ot"></table></div>
+</section>
+
 <section id="costs">
 <h2 id="costs-h">Costs and benefits by component</h2>
 <p class="sub">Expected dollars per covered worker per year: costs to the left of zero, benefits to the right. <b class="n95">N95</b> on top, <b class="ehmr">EHMR</b> below.</p>
@@ -388,16 +411,34 @@ function run() {
   // headline
   const best = eN >= nN ? 'EHMR' : 'N95', other = best === 'EHMR' ? 'N95' : 'EHMR', bv = Math.max(nN, eN), gapv = Math.abs(eN - nN);
   $('#find').textContent = bv >= 0
-    ? `An ${best} stockpile pays for itself at these inputs, netting ${M(bv)} per worker a year, ${M(gapv)} more than ${other}s`
-    : `Neither stockpile pays for itself for the employer at these inputs; ${best}s come closer by ${M(gapv)} per worker a year`;
+    ? `An ${best} stockpile is the best buy at these inputs, saving ${M(bv)} per worker a year against no stockpile and ${M(gapv)} against ${other}s`
+    : `Having no stockpile costs the employer least at these inputs; an ${best} stockpile adds ${M(-bv)} per worker a year, an ${other} stockpile ${M(-Math.min(nN, eN))}`;
   const pv = x => typeof x === 'number' ? Pc(x, 2) : 'never';
   const kp = [
-    ['Net benefit per worker per year, employer', M(nN), M(eN), 'All benefits counted; Policy levers shows measurable benefits only'],
+    ['Net benefit per worker per year against no stockpile, employer', M(nN), M(eN), 'All benefits counted; Policy levers shows measurable benefits only'],
     ['Net benefit per worker per year, society', M(w('n_soc_net')), M(w('e_soc_net')), 'Adds medical costs, deaths at the value per statistical life and onward cases'],
     ['Benefit-cost ratio, employer', Nm(r.n_bcr, 2), Nm(r.e_bcr, 2), 'Above 1.00 pays for itself'],
     ['Break-even annual pandemic probability', pv(r.n_pstar), pv(r.e_pstar), `Probability set in the inputs: ${Pc(r.p_event, 1)}`]
   ];
   $('#kpis').innerHTML = kp.map(k => `<div class="kpi"><h2>${k[0]}</h2><div class="pr"><span class="n95">N95</span><b>${k[1]}</b><span class="ehmr">EHMR</span><b>${k[2]}</b></div><p>${k[3]}</p></div>`).join('');
+
+  // three options
+  const opts = [{n: 'No stockpile', c: 0, x: w('b_all'), k: 'b'}, {n: 'N95 stockpile', c: w('n_cost'), x: w('n_L_total'), k: 'n'}, {n: 'EHMR stockpile', c: w('e_cost'), x: w('e_L_total'), k: 'e'}];
+  const ow = $('#opt').clientWidth * (innerWidth <= 600 ? 1 : 0.78), omax = Math.max(...opts.map(o => o.c + o.x)) * ow / Math.max(100, ow - 130), lowest = Math.min(...opts.map(o => o.c + o.x));
+  $('#opt').innerHTML = opts.map(o => {
+    const t = o.c + o.x, cw = o.c / omax * 100, xw = o.x / omax * 100, low = Math.abs(t - lowest) < 1e-9;
+    return `<div class="or"><div class="l">${o.n}<small>${o.c ? `${M(o.c)} stockpile + ${M(o.x)} losses` : `${M(o.x)} in losses, nothing to hold`}</small></div>
+<div class="ob">${o.c ? `<i class="c" style="left:0;width:${cw}%;background:var(--${o.k === 'n' ? 'n95' : 'ehmr'})" title="${o.n}: stockpile costs ${M(o.c)}"></i>` : ''}<i class="x" style="left:${cw}%;width:${xw}%" title="${o.n}: losses that remain ${M(o.x)}"></i><em style="left:calc(${cw + xw}% + 8px)">${M(t)}${low ? '<b>Lowest</b>' : ''}</em></div></div>`;
+  }).join('');
+  const bestOpt = opts.find(o => Math.abs(o.c + o.x - lowest) < 1e-9);
+  const others = opts.filter(o => o !== bestOpt).map(o => `${o.n.replace(' stockpile', 's')} ${M(o.c + o.x)}`);
+  $('#opt-h').textContent = `${bestOpt.n} has the lowest expected cost, ${M(lowest)} per worker a year, against ${others.join(' and ')}`;
+  const pp = r.p_event;
+  const osrc = [['Illness: value of workdays lost', 'L_ill', 1], ["Workers' comp claims", 'L_wc', 1], ['Absence from fear of infection', 'L_fear', 1],
+    ['Operations: output lost above the absenteeism they absorb', 'loss', 1], ['Emergency respirator purchases', 'jit', 1], ['Wildfire smoke: output lost', 'L_smoke', 0]];
+  $('#ot').innerHTML = `<thead><tr><th>Expected annual losses, per worker</th><th class="v">No stockpile</th><th class="v">N95</th><th class="v">EHMR</th></tr></thead><tbody>` +
+    osrc.map(([lab, k, ev]) => `<tr><td>${lab}</td>${['b', 'n', 'e'].map(t => `<td class="v">${M((ev ? pp : 1) * r[t + '_' + k] / N)}</td>`).join('')}</tr>`).join('') +
+    `<tr><td><b>Losses that remain</b></td>${['b_all', 'n_L_total', 'e_L_total'].map(k => `<td class="v"><b>${M(w(k))}</b></td>`).join('')}</tr></tbody>`;
 
   // components
   const cr = COMP.map(([label, key, sg, pe]) => {
@@ -463,30 +504,33 @@ function run() {
     : `Gap to break even: ${M(L.n.gap)} per worker a year for N95s, ${M(L.e.gap)} for EHMRs, before levers`;
 
   // details
+  const no = '—', cases = pi => N * r.AR * r.w_share * (1 - pi);
   const det = [
     ['Holding the stockpile'],
-    ['Initial procurement outlay', M(r.n_init, 0), M(r.e_init, 0)],
-    ['Units held', Nm(r.n_units), `${Nm(r.e_units)} (${Nm(r.e_face_units)} facepieces, ${Nm(r.e_filt_units)} filter pairs)`],
-    ['Storage volume', `${Nm(r.n_vol)} cu ft (${Nm(r.n_pallets, 1)} pallets)`, `${Nm(r.e_vol)} cu ft (${Nm(r.e_pallets, 1)} pallets)`],
-    ['Units expiring per year', Nm(r.n_exp_units), Nm(r.e_exp_units)],
-    ['Value written off at expiry per year', M(r.n_writeoff, 0), M(r.e_writeoff, 0)],
-    ['Share of a pandemic covered by stock', Pc(r.n_cov, 0), Pc(r.e_cov, 0)],
+    ['Initial procurement outlay', no, M(r.n_init, 0), M(r.e_init, 0)],
+    ['Units held', no, Nm(r.n_units), `${Nm(r.e_units)} (${Nm(r.e_face_units)} facepieces, ${Nm(r.e_filt_units)} filter pairs)`],
+    ['Storage volume', no, `${Nm(r.n_vol)} cu ft (${Nm(r.n_pallets, 1)} pallets)`, `${Nm(r.e_vol)} cu ft (${Nm(r.e_pallets, 1)} pallets)`],
+    ['Units expiring per year', no, Nm(r.n_exp_units), Nm(r.e_exp_units)],
+    ['Value written off at expiry per year', no, M(r.n_writeoff, 0), M(r.e_writeoff, 0)],
+    ['Share of a pandemic covered by stock', no, Pc(r.n_cov, 0), Pc(r.e_cov, 0)],
     [`Results for ${Nm(N)} workers, per year`],
-    ['Total expected annual cost', M(r.n_cost, 0), M(r.e_cost, 0)],
-    ['Total expected annual benefit', M(r.n_benefit, 0), M(r.e_benefit, 0)],
-    ['Net annual benefit, employer', M(r.n_net, 0), M(r.e_net, 0)],
-    [`Net present value over ${Nm(r.horizon)} years`, M(r.n_npv, 0), M(r.e_npv, 0)],
-    ['Net annual benefit, society', M(r.n_soc_net, 0), M(r.e_soc_net, 0)],
-    ['Benefits the employer does not capture', M(r.n_gap, 0), M(r.e_gap, 0)],
-    ['Subsidy per worker for employer break-even', M(r.n_subsidy_w), M(r.e_subsidy_w)],
+    ['Stockpile costs', M(0, 0), M(r.n_cost, 0), M(r.e_cost, 0)],
+    ['Losses that remain', M(r.b_all, 0), M(r.n_L_total, 0), M(r.e_L_total, 0)],
+    ['Total expected annual cost', M(r.b_all, 0), M(r.n_all, 0), M(r.e_all, 0)],
+    ['Benefit against no stockpile (losses avoided)', no, M(r.n_benefit, 0), M(r.e_benefit, 0)],
+    ['Net annual benefit against no stockpile, employer', no, M(r.n_net, 0), M(r.e_net, 0)],
+    [`Net present value over ${Nm(r.horizon)} years`, no, M(r.n_npv, 0), M(r.e_npv, 0)],
+    ['Net annual benefit against no stockpile, society', no, M(r.n_soc_net, 0), M(r.e_soc_net, 0)],
+    ['Benefits the employer does not capture', no, M(r.n_gap, 0), M(r.e_gap, 0)],
+    ['Subsidy per worker for employer break-even', no, M(r.n_subsidy_w), M(r.e_subsidy_w)],
     ['If a pandemic occurs'],
-    ['Work-acquired cases averted', Nm(r.n_cases, 1), Nm(r.e_cases, 1)],
-    ['Worker-days retained (illness and willingness)', Nm(r.n_days_ret), Nm(r.e_days_ret)],
-    ['Peak absenteeism, without a stockpile ' + Pc(r.b_peak, 1) + ', with one', Pc(r.n_peak, 1), Pc(r.e_peak, 1)],
-    ['Total benefit per event', M(r.n_B_event, 0), M(r.e_B_event, 0)]
+    ['Work-acquired cases', Nm(cases(r.b_pi), 1), Nm(cases(r.n_pi), 1), Nm(cases(r.e_pi), 1)],
+    ['Worker-days retained against no stockpile (illness and willingness)', no, Nm(r.n_days_ret), Nm(r.e_days_ret)],
+    ['Peak absenteeism', Pc(r.b_peak, 1), Pc(r.n_peak, 1), Pc(r.e_peak, 1)],
+    ['Losses per event', M(r.b_L_event, 0), M(r.n_L_event, 0), M(r.e_L_event, 0)]
   ];
-  $('#det').innerHTML = `<thead><tr><th>Item</th><th class="v">N95 stockpile</th><th class="v">EHMR stockpile</th></tr></thead><tbody>` +
-    det.map(d => d.length === 1 ? `<tr><th colspan="3">${esc(d[0])}</th></tr>` : `<tr><td>${esc(d[0])}</td><td class="v">${esc(d[1])}</td><td class="v">${esc(d[2])}</td></tr>`).join('') + '</tbody>';
+  $('#det').innerHTML = `<thead><tr><th>Item</th><th class="v">No stockpile</th><th class="v">N95 stockpile</th><th class="v">EHMR stockpile</th></tr></thead><tbody>` +
+    det.map(d => d.length === 1 ? `<tr><th colspan="4">${esc(d[0])}</th></tr>` : `<tr><td>${esc(d[0])}</td>${d.slice(1).map(x => `<td class="v">${esc(x)}</td>`).join('')}</tr>`).join('') + '</tbody>';
   $('#det-sub').textContent = `For ${Nm(N)} covered workers.`;
 
   syncInputs(); syncLev(); save();
@@ -501,7 +545,8 @@ $('#copy').addEventListener('click', async () => {
   const chg = PARAMS.filter(p => S[p.k] !== base[p.k]).map(p => `- ${p.label}: ${fmtIn(p, S[p.k])} (default ${fmtIn(p, p.base)})`);
   const lv = LEV.filter(l => Lv[l.k] !== LDEF[l.k]).map(l => `- ${l.label}: ${l.kind === 'yn' ? Lv[l.k] : l.kind === 'usd' ? M(Lv[l.k]) : Pc(Lv[l.k], 1)}`);
   const txt = [$('#find').textContent + '.', '',
-    `Net benefit per worker per year, employer: N95 ${M(r.n_net / N)}, EHMR ${M(r.e_net / N)}`,
+    `Expected annual cost per worker, including losses that remain: no stockpile ${M(r.b_all / N)}, N95 ${M(r.n_all / N)}, EHMR ${M(r.e_all / N)}`,
+    `Net benefit per worker per year against no stockpile, employer: N95 ${M(r.n_net / N)}, EHMR ${M(r.e_net / N)}`,
     `Net benefit per worker per year, society: N95 ${M(r.n_soc_net / N)}, EHMR ${M(r.e_soc_net / N)}`,
     `Benefit-cost ratio: N95 ${Nm(r.n_bcr, 2)}, EHMR ${Nm(r.e_bcr, 2)}`,
     `Break-even annual pandemic probability: N95 ${typeof r.n_pstar === 'number' ? Pc(r.n_pstar, 2) : 'never'}, EHMR ${typeof r.e_pstar === 'number' ? Pc(r.e_pstar, 2) : 'never'}`,

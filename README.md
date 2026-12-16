@@ -1,9 +1,12 @@
 # PPE Stockpiling Cost-Benefit Calculator
 
-An interactive calculator comparing the expected yearly costs and benefits of two employer respirator stockpiles:
+An interactive calculator comparing three options for an employer:
 
-- disposable N95s;
-- reusable elastomeric half-mask respirators (EHMRs) with P100 filters.
+- no stockpile;
+- a stockpile of disposable N95s;
+- a stockpile of reusable elastomeric half-mask respirators (EHMRs) with P100 filters.
+
+For each option it estimates the expected yearly cost of holding a stockpile and the losses that remain.
 
 It was built for the Blueprint Biosecurity private-sector stockpiling project at the National Center for Disaster Preparedness, Columbia University. It is a Phase 1 working model for testing how the investment case is framed. It is not a forecast for any one company.
 
@@ -19,7 +22,9 @@ Inside the app:
 
 - **Inputs.** Change any of the 62 inputs with its slider or number box. The ten inputs that move results most are grouped at the top. The **i** button shows each input's source and tested range.
 - **Presets.** Six scenarios: the base case, an office-based firm, an outdoor workforce in the West, a firm with routine respirator use, high-exposure roles and a long event.
-- **Results.** Net benefit per worker for the employer and for society, the benefit-cost ratio and the break-even pandemic probability. Below these are costs and benefits by component, break-even markers, and a tornado chart of the 12 inputs that move the result most. The tornado chart can show EHMR net benefit, the EHMR advantage over N95s, or N95 net benefit.
+- **Results.** Net benefit per worker for the employer and for society, the benefit-cost ratio and the break-even pandemic probability.
+- **Three options.** Each option's total expected cost: what the stockpile costs plus the losses that remain. Losses are broken down by source: illness, comp claims, fear-driven absence, operations, emergency buying and smoke days.
+- **Charts.** Costs and benefits by component, break-even markers, and a tornado chart of the 12 inputs that move the result most. The tornado chart can show EHMR net benefit, the EHMR advantage over N95s, or N95 net benefit.
 - **Policy levers.** Set any combination of tax credits, reimbursement, grants, a low-interest loan, a buyback guarantee, liability protection, a mandate penalty, program cost support and critical infrastructure planning. The lever families follow Pathway Policy Group (October 2025). For each lever the app shows what it is worth to the firm and how large it would have to be, on its own, to close the gap.
 - **Saving and sharing.** Inputs you change are marked, can be undone and are remembered in your browser. **Copy summary** copies the results and every changed input as text.
 
@@ -30,6 +35,7 @@ Every result is an expected value per year for a risk-neutral employer:
 - Pandemic costs and benefits are weighted by the annual probability of a severe respiratory pandemic. Wildfire smoke days recur every year.
 - Purchases are spread over shelf life with a capital recovery factor, so stock that expires sooner costs more per year.
 - Each stockpile is compared with having no stockpile. In that baseline the employer can buy only a share of what it needs once a pandemic starts, and pays a surge price for it.
+- **Three options view.** Each option's expected annual cost is what the stockpile costs plus the expected losses that remain. No stockpile's total minus a stockpile's total equals that stockpile's net benefit, so the two views always agree.
 - **Benefits:**
   - lost workdays and workers' compensation claims avoided;
   - higher willingness to work, modeled as an odds ratio on stated willingness;
@@ -43,11 +49,17 @@ Every result is an expected value per year for a risk-neutral employer:
   - wildfire-season use.
 - **Societal view.** Adds medical costs, deaths valued at the value per statistical life, and onward infections. It drops workers' compensation, which is a transfer.
 
-At the default inputs (1,000 workers, 2% annual pandemic probability, annual fit testing and training), neither stockpile pays for itself for the employer:
+At the default inputs (1,000 workers, 2% annual pandemic probability, annual fit testing and training), having no stockpile is the cheapest option for the employer, and EHMRs come closer to it than N95s:
+
+| Per worker per year | No stockpile | N95 | EHMR |
+| --- | --- | --- | --- |
+| Stockpile costs | $0.00 | $104.78 | $91.51 |
+| Losses that remain | $244.00 | $163.43 | $164.19 |
+| Total expected cost | $244.00 | $268.21 | $255.70 |
 
 | Per worker per year | N95 | EHMR |
 | --- | --- | --- |
-| Net benefit, employer | −$24.21 | −$11.70 |
+| Net benefit against no stockpile, employer | −$24.21 | −$11.70 |
 | Net benefit, society | −$1.28 | $9.44 |
 | Benefit-cost ratio | 0.77 | 0.87 |
 | Break-even annual pandemic probability | 2.68% | 2.35% |
@@ -83,7 +95,7 @@ python3 src/build_app.py      # rebuild index.html after editing src/spec.py or 
 python3 tests/check_model.py  # needs Node.js
 ```
 
-The check runs three sets of cases, about 21,000 values in all, and must report 0 mismatches:
+The check runs three sets of cases, about 24,000 values in all, and must report 0 mismatches:
 
 - the base case;
 - every input at its Low and High value;
