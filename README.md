@@ -7,11 +7,13 @@ An interactive calculator comparing the expected yearly costs and benefits of tw
 
 It was built for the Blueprint Biosecurity private-sector stockpiling project at the National Center for Disaster Preparedness, Columbia University. It is a Phase 1 working model for testing how the investment case is framed. It is not a forecast for any one company.
 
+**Live app:** https://ncdp-research.github.io/PPE-Stockpiling-Cost-Benefit-Calculator/
+
 ## Using it
 
-Open `index.html` in a browser. It is one self-contained page with no build step and no server. Its only outside request is for the Libre Franklin web font.
+Use the live app above, or open `index.html` in a browser. It is one self-contained page with no build step and no server. Its only outside request is for the Libre Franklin web font.
 
-To publish it with GitHub Pages, go to Settings → Pages and serve the `main` branch from the root.
+The live app is served by GitHub Pages from the root of the `main` branch, so a push to `main` updates it within a few minutes.
 
 Inside the app:
 
