@@ -12,6 +12,8 @@ It was built for the Blueprint Biosecurity private-sector stockpiling project at
 
 **Live app:** https://ncdp-research.github.io/PPE-Stockpiling-Cost-Benefit-Calculator/
 
+**Full documentation:** https://ncdp-research.github.io/PPE-Stockpiling-Cost-Benefit-Calculator/readme.html
+
 ## Using it
 
 Use the live app above, or open `index.html` in a browser. It is one self-contained page with no build step and no server. Its only outside request is for the Libre Franklin web font.
@@ -79,6 +81,7 @@ About 85% of the benefit comes from willingness to work and continuity of operat
 | Path | What it is |
 | --- | --- |
 | `index.html` | The app. Generated: edit `src/app_template.html` or `src/spec.py`, then rebuild. |
+| `readme.html` | The model's full documentation (workbook map, how to use it, every formula, assumption and source), linked from the app. Exported from the project's README doc. |
 | `src/spec.py` | Single source of truth: every input (base, low, high, unit, source) and every formula. |
 | `src/model.py` | Python evaluator of `spec.py`, the reference implementation. |
 | `src/levers.py` | Python reference for the policy levers. |

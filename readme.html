@@ -1,0 +1,909 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PPE stockpile cost-benefit model: README</title>
+<meta name="claude:search" content="A README for a spreadsheet model that compares the yearly costs and benefits of an employer stockpile of disposable N95 masks with one of reusable elastomeric respirators. It explains how to use the workbook, every formula, each input's base value, range and source, the base-case results, policy levers and limitations. Laid out as a long technical document with a workbook map, equations and input tables.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.11/katex.min.css" crossorigin="anonymous" referrerpolicy="no-referrer">
+<link href="https://fonts.googleapis.com/css2?family=Libre+Franklin:ital,wght@0,400;0,600;0,700;0,800;1,400&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffe3dc,#1c1512);--paper:light-dark(#fff7f4,#241b17);--ink:light-dark(#1a1817,#f4ebe6);--mute:light-dark(#5a4f4b,#c2b4ad);--teal:light-dark(#0d7680,#5cc2cb);--claret:light-dark(#990f3d,#f2809f);--rule:light-dark(#ecc8bd,#45362f);--cell:light-dark(#ffffff,#2b211c);--tint:light-dark(#fdeee9,#2f241f)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px;scroll-behavior:smooth}
+body{margin:0;background:var(--paper);color:var(--ink);font:16.5px/1.6 "Libre Franklin",system-ui,-apple-system,"Segoe UI",sans-serif;overflow-x:clip}
+a{color:var(--teal);text-underline-offset:2px}a:hover{color:var(--claret)}
+a:focus-visible{outline:3px solid var(--claret);outline-offset:2px;border-radius:2px}
+code{font:600 .86em/1 ui-monospace,SFMono-Regular,Menlo,monospace;color:var(--teal);overflow-wrap:anywhere}
+pre,.scroll{overflow-x:auto}.scroll a{flex:none}
+.wrap{max-width:1240px;margin:0 auto;padding:0 clamp(16px,4vw,40px)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}html{scroll-behavior:auto}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+
+<style>
+.hero{background:var(--bg);padding:clamp(28px,5vw,56px) 0 clamp(28px,4vw,48px)}
+.hero .wrap{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr);gap:clamp(24px,4vw,56px);align-items:start}
+@media(max-width:900px){.hero .wrap{grid-template-columns:minmax(0,1fr)}}
+.kick{margin:0 0 14px;font-size:14px;color:var(--mute)}
+h1{font-weight:800;font-size:clamp(34px,5vw,52px);line-height:1.05;letter-spacing:-.01em;margin:0 0 18px}
+.lede{font-size:18px;line-height:1.55;margin:0 0 18px;max-width:60ch}
+.find{margin:0 0 22px;padding:12px 0 0;border-top:2px solid var(--ink);font-weight:600;max-width:60ch}
+.find a{font-weight:600}
+.btn{display:inline-flex;align-items:center;min-height:44px;padding:10px 18px;background:var(--teal);color:light-dark(#fff,#0f1d1f);font-weight:700;text-decoration:none;border-radius:3px}
+.btn:hover{background:var(--claret);color:#fff}
+.note{font-size:14px;color:var(--mute);margin:10px 0 0}
+</style>
+<header class="hero">
+<div class="wrap">
+<div>
+<p class="kick">Blueprint Biosecurity private-sector stockpiling project, Phase 1 · updated December 16, 2026</p>
+<h1>PPE stockpile cost-benefit model: README</h1>
+<p class="lede">The model compares the expected yearly costs and benefits of an employer stockpile of disposable N95s with one of reusable elastomeric half-mask respirators (EHMRs), and every figure recalculates when an input changes. This page documents the spreadsheet version of the model; the calculator on this site runs the same formulas.</p>
+<p class="find">At the base inputs, having no stockpile is the cheapest option for the employer. EHMRs come closer than N95s, and are worth it to society. <a href="#base-case-results-and-what-drives-them">See the results</a>.</p>
+<a class="btn" href="index.html">Open the calculator</a>
+<p class="note">Source, formulas and tests: <a href="https://github.com/NCDP-Research/PPE-Stockpiling-Cost-Benefit-Calculator" rel="noopener">GitHub repository</a>.</p>
+</div>
+
+<style>
+.map{margin:0;background:var(--cell);border:1px solid var(--rule);border-radius:4px;padding:clamp(14px,2.5vw,24px)}
+.map h2{font-size:20px;font-weight:800;margin:0 0 14px;line-height:1.2}
+.row{display:grid;gap:10px}
+.r1{grid-template-columns:minmax(0,1.3fr) minmax(0,1fr)}
+.r3{grid-template-columns:repeat(2,minmax(0,1fr))}
+.r3 .box.edit{grid-column:1/-1}
+.box{border:1.5px solid var(--rule);background:var(--paper);border-radius:3px;padding:10px 12px;font-size:14px;line-height:1.4;color:var(--mute)}
+.box b{display:block;font-size:16px;color:var(--ink);margin-bottom:2px}
+.box.edit{border-color:var(--claret);border-width:2px}
+.tag{display:inline-block;margin-top:6px;font-size:13px;font-weight:700;color:var(--claret)}
+.box.src{border-style:dashed}
+.box.engine{background:var(--teal);border-color:var(--teal);color:light-dark(#e3f4f5,#0f1d1f)}
+.box.engine b{color:light-dark(#fff,#0b1416);font-size:18px}
+.flow{height:30px;position:relative}
+.flow::before{content:"";position:absolute;left:50%;top:3px;bottom:9px;border-left:2px solid var(--ink)}
+.flow::after{content:"";position:absolute;left:calc(50% - 6px);bottom:2px;border:6px solid transparent;border-top:8px solid var(--ink);border-bottom:0}
+.flow span{position:absolute;left:calc(50% + 12px);top:5px;font-size:13px;color:var(--mute)}
+.map figcaption{margin-top:14px;font-size:14px;color:var(--mute);line-height:1.5}
+</style>
+<figure class="map" id="workbook-map">
+<h2>Workbook map: every result flows from Inputs through one Model</h2>
+<div class="row r1">
+<div class="box edit"><b>Inputs</b>Base, Low and High value, unit and source for each input<br><span class="tag">You edit the blue cells</span></div>
+<div class="box src"><b>Notes and sources</b>Where each default comes from</div>
+</div>
+<div class="flow"><span>feeds</span></div>
+<div class="box engine"><b>Model</b>One row per step: the base case in column D, and 116 test cases beside it with one input at its Low or High value</div>
+<div class="flow"><span>read by</span></div>
+<div class="row r3">
+<div class="box"><b>Summary</b>N95, EHMR and their difference side by side</div>
+<div class="box"><b>Compare options</b>No stockpile, N95 and EHMR: total cost including losses</div>
+<div class="box"><b>Charts</b>Costs and benefits by component; two tornado charts</div>
+<div class="box"><b>Sensitivity</b>Net benefit per worker at each Low and High value</div>
+<div class="box edit"><b>Policy levers</b>What each lever is worth and the size it needs<br><span class="tag">You edit the settings</span></div>
+</div>
+<figcaption>Only the Inputs and Policy levers sheets take edits: the Model recomputes the base case and all 116 test cases, and the Summary, Compare options, Policy levers, Sensitivity and Charts sheets read from it.</figcaption>
+</figure>
+</div>
+</header>
+
+<style>
+nav.sec{background:var(--bg);border-top:1px solid var(--rule);border-bottom:1px solid var(--rule);z-index:5}
+nav.sec .wrap{display:flex;gap:4px 22px;white-space:nowrap;padding-block:4px}
+nav.sec a{display:inline-flex;align-items:center;min-height:40px;color:var(--ink);font-weight:600;font-size:15px;text-decoration:none;border-bottom:3px solid transparent}
+nav.sec a:hover{border-bottom-color:var(--teal);color:var(--ink)}
+@media(min-width:901px){nav.sec{position:sticky;top:0}}
+</style>
+<nav class="sec" aria-label="Sections"><div class="wrap scroll"><a href="#workbook-map">Workbook map</a><a href="#purpose-and-scope">Purpose</a><a href="#how-to-use-it">How to use it</a><a href="#model-logic-and-formulas">Formulas</a><a href="#assumptions">Assumptions</a><a href="#base-case-results-and-what-drives-them">Results</a><a href="#limitations-and-what-to-calibrate-in-phase-2">Limitations</a><a href="#sources">Sources</a></div></nav>
+
+<style>
+main{padding:8px 0 72px}
+main h2{font-weight:800;font-size:clamp(28px,3.6vw,38px);line-height:1.08;margin:64px 0 16px;padding-top:14px;border-top:4px solid var(--ink);max-width:28ch}
+main h3{font-weight:700;font-size:21px;line-height:1.25;margin:36px 0 10px;color:var(--ink)}
+main p,main ul,main ol{max-width:72ch}
+main li{margin:6px 0;overflow-wrap:break-word}
+main li::marker{color:var(--teal);font-weight:700}
+main strong{font-weight:700}
+.eq{max-width:100%;width:fit-content;min-width:min(100%,72ch);margin:18px 0;padding:14px 18px;background:var(--cell);border-left:4px solid var(--teal);overflow-x:auto;font-size:1.12em}
+.eq .katex-display{margin:0}.eq .katex{font-size:1.08em}
+.eq math{font-family:"STIX Two Math","Cambria Math","Latin Modern Math",math}
+.tw{margin:16px 0 26px;overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:15px;background:var(--cell);line-height:1.45}
+th{text-align:start;font-weight:700;padding:10px 12px;border-bottom:2px solid var(--ink);vertical-align:bottom;background:var(--tint)}
+td{padding:9px 12px;border-bottom:1px solid var(--rule);vertical-align:top}
+tbody tr:hover td{background:var(--tint)}
+table.inputs td:nth-child(1){width:30%;font-weight:600}
+table.inputs td:nth-child(2){width:12%;white-space:nowrap;color:var(--teal);font-weight:700}
+table.inputs td:nth-child(3){width:15%;white-space:nowrap}
+table.inputs td:nth-child(4){color:var(--mute)}
+table.results{max-width:820px}
+table.results td:nth-child(n+2),table.results th:nth-child(n+2){text-align:end;font-variant-numeric:tabular-nums;white-space:nowrap}
+table.results td:first-child{font-weight:600}
+table.recipes td:first-child{width:32%;font-weight:600}
+.neg{color:var(--claret);font-weight:700}
+@media(max-width:600px){table{font-size:14px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--rule)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start;width:auto!important;white-space:normal!important}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;font-weight:400;color:var(--mute);font-size:13px}.stack td:empty{display:none}.stack tr{padding-inline:12px}table.results td,table.results th{padding:8px}}
+</style>
+<main>
+<div class="wrap">
+<h2 id="purpose-and-scope">Purpose and scope</h2>
+<p>The model asks two questions for a private employer: does a respirator stockpile pay for itself, and which is the better buy, disposable N95s or reusable EHMRs with P100 filters? It supports Phase 1 of the Blueprint Biosecurity private-sector stockpiling project as a structure for testing the investment framing, not as a forecast for any one company.</p>
+<ul>
+<li><strong>Strategies.</strong> An N95 stockpile holds a set number of N95s per worker for each day of protection. An EHMR stockpile holds one facepiece per worker, plus spares, and enough filter pairs for the days stocked.</li>
+<li><strong>Baseline.</strong> With no stockpile, the employer can buy only a share of what it needs once a pandemic starts, and at a surge price. Every benefit is measured against this.</li>
+<li><strong>Hazards.</strong> A severe respiratory pandemic with a fixed annual probability, and wildfire smoke days that recur every year.</li>
+<li><strong>Perspectives.</strong> Employer: lost output, workers’ comp claims and operating losses. Societal: adds medical costs, deaths valued at the value per statistical life, and onward infections, and drops workers’ comp as a transfer.</li>
+<li><strong>Units.</strong> Expected dollars per year for all covered workers, per worker per year, and net present value over the analysis horizon. Prices are 2024 to 2026 dollars as sourced, with no inflation adjustment.</li>
+</ul>
+<p>The Compare options sheet also treats no stockpile as an option in its own right. For each of the three options it adds what the stockpile costs to the losses that remain, so readers can compare totals directly. No stockpile’s total minus a stockpile’s total equals that stockpile’s net benefit, so this view always agrees with the Summary.</p>
+<h2 id="how-to-use-it">How to use it</h2>
+<p>Edit only the blue cells on the Inputs sheet; every other number in the workbook is a formula.</p>
+<ol type="1">
+<li><strong>Set the inputs.</strong> On Inputs, change a value in the Base column. Each row shows its unit and the source or reasoning behind its default. Percentage inputs accept 0% to 100% only.</li>
+<li><strong>Read the Summary.</strong> It sets N95, EHMR and their difference side by side: headline results, holding trade-offs, annual costs by component, annual benefits by component, employer and societal results, and what happens if a pandemic occurs.</li>
+<li><strong>Look at the Charts.</strong> The first chart splits costs and benefits by component. Two tornado charts rank the 12 inputs that move the EHMR net benefit, and the EHMR advantage over N95, the most.</li>
+<li><strong>Test the ranges.</strong> The Sensitivity sheet recomputes results with each input at its Low and then its High value, one at a time. Change a range in the Low or High column on Inputs, and sort or filter the Sensitivity table by a Swing column to rank inputs.</li>
+<li><strong>Go back to the defaults.</strong> The Sheet marks any input that differs from its saved default and offers to reset it. Version history restores earlier states.</li>
+</ol>
+<p><strong>Compare options</strong>, the second sheet, sets no stockpile, N95s and EHMRs side by side. It shows what each stockpile costs, the losses that remain by source, and each option’s total expected cost per worker. The lowest total is the best buy at the current inputs.</p>
+<p>The Model sheet holds every calculation in column D, one row per step, each labeled with a key in column A. Columns E onward, grouped and collapsed, are the sensitivity cases; leave them as they are. A new input needs rows on Inputs and Model plus two new sensitivity columns, which is easiest to regenerate from the model’s specification than to add by hand.</p>
+<h3 id="policy-levers">Policy levers</h3>
+<p>The Policy levers sheet turns Pathway Policy Group’s lever families into settings. For each stockpile it reports what a lever is worth to the firm and how large it must be, alone, to make the stockpile break even.</p>
+<ol type="1">
+<li><strong>Choose the benefits the firm counts</strong> in B4. Measurable only, the default, leaves out willingness to work and continuity of operations; All benefits counts them.</li>
+<li><strong>Enter settings</strong> in the blue Setting column: tax credit, agency reimbursement, grant, low-interest loan, buyback guarantee, liability protection, mandate penalty and program cost support, plus whether critical infrastructure planning leads the firm to count continuity value.</li>
+<li><strong>Read the top block</strong>: net benefit before levers, the value of the levers as set, and net benefit with them, beside the societal net for the same benefits. Levers can be combined; they do not feed the Sensitivity sheet.</li>
+</ol>
+<h3 id="scenario-recipes">Scenario recipes</h3>
+<div class="tw"><table class="recipes stack">
+
+<thead>
+<tr class="header">
+<th>Company type</th>
+<th>Inputs to change</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Office-based firm (finance, insurance)</td>
+<td>Smoke days per year 0. Take the willingness odds ratios and absenteeism tolerance from interviews.</td>
+</tr>
+<tr class="even">
+<td>Outdoor workforce in the West (utilities, agriculture, construction)</td>
+<td>Smoke days 10 to 15; share exposed on smoke days 100%. California, Oregon and Washington already require respirators, so the smoke benefit overstates the gain over current practice there.</td>
+</tr>
+<tr class="odd">
+<td>Firm with routine respirator use (manufacturing, food processing)</td>
+<td>N95 rotation 25% to 50%. Set the readiness share to 0% if an existing program already covers these workers, since its cost is not new.</td>
+</tr>
+<tr class="even">
+<td>High-exposure roles (patient-facing, transit)</td>
+<td>N95s per worker per day 2 to 4; share of infections acquired at work 50%.</td>
+</tr>
+<tr class="odd">
+<td>Long event</td>
+<td>Event length and EHMR days stocked both 250, to compare coverage when N95 stock runs out.</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="model-logic-and-formulas">Model logic and formulas</h2>
+<p>Every result is an expected value per year: pandemic items are multiplied by the annual probability p, and smoke items recur every year. Keys in brackets match column A of the Model sheet.</p>
+<h3 id="stock-and-holding-trade-offs">Stock and holding trade-offs</h3>
+<p>N95s held = workers × days stocked × N95s per day <code>[n_units]</code>. EHMR facepieces = workers × (1 + spare share) <code>[e_face_units]</code>, and filter pairs per worker = days stocked ÷ days per pair, rounded up <code>[e_filt_per_w]</code>.</p>
+<p>Purchases are spread over shelf life L with a capital recovery factor at discount rate r, so stock that expires sooner costs more per year:</p>
+<div class="eq"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mtext mathvariant="normal">CRF</mtext><mrow><mo stretchy="true" form="prefix">(</mo><mi>r</mi><mo>,</mo><mi>L</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mfrac><mi>r</mi><mrow><mn>1</mn><mo>−</mo><msup><mrow><mo stretchy="true" form="prefix">(</mo><mn>1</mn><mo>+</mo><mi>r</mi><mo stretchy="true" form="postfix">)</mo></mrow><mrow><mo>−</mo><mi>L</mi></mrow></msup></mrow></mfrac></mrow><annotation encoding="application/x-tex">\text{CRF}(r,L) = \frac{r}{1-(1+r)^{-L}}</annotation></semantics></math></div>
+<div class="eq"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mtext mathvariant="normal">Annual replacement</mtext><mo>=</mo><mi>V</mi><mrow><mo stretchy="true" form="prefix">[</mo><mi>ρ</mi><mspace width="0.167em"></mspace><mi>r</mi><mo>+</mo><mrow><mo stretchy="true" form="prefix">(</mo><mn>1</mn><mo>−</mo><mi>ρ</mi><mo stretchy="true" form="postfix">)</mo></mrow><mspace width="0.167em"></mspace><mtext mathvariant="normal">CRF</mtext><mrow><mo stretchy="true" form="prefix">(</mo><mi>r</mi><mo>,</mo><mi>L</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo stretchy="true" form="postfix">]</mo></mrow></mrow><annotation encoding="application/x-tex">\text{Annual replacement} = V\left[\rho\, r + (1-\rho)\,\text{CRF}(r,L)\right]</annotation></semantics></math></div>
+<p>V is the stock’s purchase value and ρ the share rotated into routine use before it expires; rotated stock costs only the interest on the money tied up in it <code>[n_cap, e_cap]</code>. Storage = volume × cost per cubic foot per year, and inventory management = a percentage of stock value.</p>
+<h3 id="event-coverage">Event coverage</h3>
+<p>The share of an event covered by stock is c = min(1, days stocked ÷ event days) for N95s, and min(1, filter pairs × days per pair ÷ event days) for EHMRs. Uncovered days are bought at time of need where possible, so the share of event days protected is:</p>
+<div class="eq"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>σ</mi><mo>=</mo><mi>c</mi><mo>+</mo><mrow><mo stretchy="true" form="prefix">(</mo><mn>1</mn><mo>−</mo><mi>c</mi><mo stretchy="true" form="postfix">)</mo></mrow><mspace width="0.167em"></mspace><msub><mi>f</mi><mn>0</mn></msub></mrow><annotation encoding="application/x-tex">\sigma = c + (1-c)\,f_0</annotation></semantics></math></div>
+<p>f0 is the share obtainable without a stockpile. The baseline has σ = f0, using N95s.</p>
+<h3 id="costs">Costs</h3>
+<div class="eq"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mtext mathvariant="normal">Annual cost</mtext><mo>=</mo><mtext mathvariant="normal">replacement</mtext><mo>+</mo><mtext mathvariant="normal">storage</mtext><mo>+</mo><mtext mathvariant="normal">management</mtext><mo>+</mo><mtext mathvariant="normal">readiness</mtext><mo>+</mo><mi>p</mi><mo>×</mo><mtext mathvariant="normal">event costs</mtext><mo>+</mo><mtext mathvariant="normal">smoke-season costs</mtext></mrow><annotation encoding="application/x-tex">\text{Annual cost} = \text{replacement} + \text{storage} + \text{management} + \text{readiness} + p \times \text{event costs} + \text{smoke-season costs}</annotation></semantics></math></div>
+<ul>
+<li><strong>Readiness</strong> <code>[ready_ann]</code>: share kept ready × workers × (fit test + training hours × hourly compensation + medical evaluation ÷ years between re-evaluations).</li>
+<li><strong>Event costs</strong>: onboarding for workers not kept ready (medical evaluation, fit test, training) and restocking what was used. For EHMRs, add cleaning minutes per day × hourly compensation on every protected day.</li>
+<li><strong>Smoke season</strong>: one N95 per exposed worker per smoke day. For EHMRs, filters, cleaning time and the medical evaluation that voluntary EHMR use requires.</li>
+</ul>
+<h3 id="benefit-1-reduced-illness">Benefit 1: reduced illness</h3>
+<p>The protection level is Π = effectiveness × adherence × σ. Work-acquired cases averted per event <code>[n_cases]</code>:</p>
+<div class="eq"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>Δ</mi><mtext mathvariant="normal">cases</mtext><mo>=</mo><mi>N</mi><mo>×</mo><mi>A</mi><mi>R</mi><mo>×</mo><mi>w</mi><mo>×</mo><mrow><mo stretchy="true" form="prefix">(</mo><mi>Π</mi><mo>−</mo><msub><mi>Π</mi><mn>0</mn></msub><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">\Delta\text{cases} = N \times AR \times w \times (\Pi - \Pi_0)</annotation></semantics></math></div>
+<p>AR is the clinical attack rate without workplace respirators and w the share of infections acquired at work. Each case averted is worth days lost × output value per day, plus the expected workers’ comp claim (claim rate × average claim).</p>
+<h3 id="benefit-2-willingness-to-work">Benefit 2: willingness to work</h3>
+<p>Assured protection raises the odds of willingness by an odds ratio OR:</p>
+<div class="eq"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>W</mi><mn>1</mn></msub><mo>=</mo><mfrac><mrow><msub><mtext mathvariant="normal">odds</mtext><mn>0</mn></msub><mo>⋅</mo><mi>O</mi><mi>R</mi></mrow><mrow><mn>1</mn><mo>+</mo><msub><mtext mathvariant="normal">odds</mtext><mn>0</mn></msub><mo>⋅</mo><mi>O</mi><mi>R</mi></mrow></mfrac><mo>,</mo><mspace width="2.0em"></mspace><msub><mtext mathvariant="normal">odds</mtext><mn>0</mn></msub><mo>=</mo><mfrac><msub><mi>W</mi><mn>0</mn></msub><mrow><mn>1</mn><mo>−</mo><msub><mi>W</mi><mn>0</mn></msub></mrow></mfrac><mo>,</mo><mspace width="2.0em"></mspace><mi>W</mi><mo>=</mo><msub><mi>W</mi><mn>0</mn></msub><mo>+</mo><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>W</mi><mn>1</mn></msub><mo>−</mo><msub><mi>W</mi><mn>0</mn></msub><mo stretchy="true" form="postfix">)</mo></mrow><mspace width="0.167em"></mspace><mi>σ</mi></mrow><annotation encoding="application/x-tex">W_1 = \frac{\text{odds}_0 \cdot OR}{1+\text{odds}_0 \cdot OR}, \qquad \text{odds}_0 = \frac{W_0}{1-W_0}, \qquad W = W_0 + (W_1 - W_0)\,\sigma</annotation></semantics></math></div>
+<p>Fear-driven absence = (1 − W) × the share of stated unwillingness that becomes absence. The benefit is the fall in that absence from baseline × workers × event days × output value per day.</p>
+<h3 id="benefit-3-continuity-of-operations">Benefit 3: continuity of operations</h3>
+<p>Average absenteeism over an event = illness absence + fear absence + other absence (caregiving, closures). Peak absenteeism = average × the peak-to-average ratio, capped at 100%. Output is lost only above the level the operation absorbs:</p>
+<div class="eq"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mtext mathvariant="normal">Loss</mtext><mo>=</mo><mi>N</mi><mo>×</mo><mtext mathvariant="normal">peak days</mtext><mo>×</mo><mo>max</mo><mrow><mo stretchy="true" form="prefix">(</mo><mn>0</mn><mo>,</mo><mspace width="0.222em"></mspace><mtext mathvariant="normal">peak</mtext><mo>−</mo><mtext mathvariant="normal">tolerance</mtext><mo stretchy="true" form="postfix">)</mo></mrow><mo>×</mo><mi>m</mi><mo>×</mo><mtext mathvariant="normal">daily compensation</mtext></mrow><annotation encoding="application/x-tex">\text{Loss} = N \times \text{peak days} \times \max(0,\ \text{peak} - \text{tolerance}) \times m \times \text{daily compensation}</annotation></semantics></math></div>
+<p>m is the value lost per worker-day above tolerance, as a multiple of compensation. The benefit is baseline loss minus strategy loss, so it is large when a stockpile pulls peak absenteeism back toward the tolerance.</p>
+<h3 id="benefit-4-emergency-purchasing-avoided">Benefit 4: emergency purchasing avoided</h3>
+<p>Baseline time-of-need spending (event days × f0 × N95s per day × price × surge multiple), minus what the strategy still buys after its stock runs out.</p>
+<h3 id="benefit-5-wildfire-smoke">Benefit 5: wildfire smoke</h3>
+<div class="eq"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mtext mathvariant="normal">Smoke benefit</mtext><mo>=</mo><mtext mathvariant="normal">smoke days</mtext><mo>×</mo><mi>N</mi><mo>×</mo><mtext mathvariant="normal">share exposed</mtext><mo>×</mo><mtext mathvariant="normal">loss per day</mtext><mo>×</mo><mtext mathvariant="normal">share preventable</mtext><mo>×</mo><mi>e</mi><mo>×</mo><mi>a</mi><mo>×</mo><mtext mathvariant="normal">daily output value</mtext></mrow><annotation encoding="application/x-tex">\text{Smoke benefit} = \text{smoke days} \times N \times \text{share exposed} \times \text{loss per day} \times \text{share preventable} \times e \times a \times \text{daily output value}</annotation></semantics></math></div>
+<p>e is effectiveness and a adherence for the respirator type.</p>
+<h3 id="results">Results</h3>
+<div class="eq"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mtext mathvariant="normal">Annual benefit</mtext><mo>=</mo><mi>p</mi><mo>×</mo><msub><mi>B</mi><mtext mathvariant="normal">event</mtext></msub><mo>+</mo><msub><mi>B</mi><mtext mathvariant="normal">smoke</mtext></msub><mo>,</mo><mspace width="2.0em"></mspace><mtext mathvariant="normal">Net</mtext><mo>=</mo><mtext mathvariant="normal">Annual benefit</mtext><mo>−</mo><mtext mathvariant="normal">Annual cost</mtext></mrow><annotation encoding="application/x-tex">\text{Annual benefit} = p \times B_{\text{event}} + B_{\text{smoke}}, \qquad \text{Net} = \text{Annual benefit} - \text{Annual cost}</annotation></semantics></math></div>
+<p>The benefit-cost ratio is annual benefit ÷ annual cost, and NPV is net × the annuity factor over the horizon. The break-even pandemic probability solves Net = 0:</p>
+<div class="eq"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mi>p</mi><mo>*</mo></msup><mo>=</mo><mfrac><mrow><msub><mi>C</mi><mtext mathvariant="normal">every year</mtext></msub><mo>+</mo><msub><mi>C</mi><mtext mathvariant="normal">smoke</mtext></msub><mo>−</mo><msub><mi>B</mi><mtext mathvariant="normal">smoke</mtext></msub></mrow><mrow><msub><mi>B</mi><mtext mathvariant="normal">event</mtext></msub><mo>−</mo><msub><mi>C</mi><mtext mathvariant="normal">event</mtext></msub></mrow></mfrac></mrow><annotation encoding="application/x-tex">p^{*} = \frac{C_{\text{every year}} + C_{\text{smoke}} - B_{\text{smoke}}}{B_{\text{event}} - C_{\text{event}}}</annotation></semantics></math></div>
+<p>The societal net adds, per event and weighted by p, cases averted × [(1 + onward cases) × (medical cost + deaths per case × VSL) + onward cases × days lost × daily compensation], and subtracts workers’ comp. The subsidy for employer break-even is the employer’s loss per worker when its net is negative and the societal net is positive.</p>
+<h3 id="sensitivity">Sensitivity</h3>
+<p>Every input with a Low and High value gets two extra columns on the Model sheet. Each column takes the Base column from Inputs except for its one input, which takes the Low or High value, and all calculation rows repeat down every column. The Sensitivity sheet collects net benefit per worker for both strategies, and their difference, from those columns.</p>
+<h3 id="policy-levers-1">Policy levers</h3>
+<p>A lever’s worth is its setting times the cost it applies to: purchases (replacement and restocking) for a tax credit; holding costs (replacement, storage and management) for reimbursement; and fit testing, training, cleaning and medical evaluation for program support. A buyback pays a share of the purchase price at expiry, annualized with a sinking fund factor:</p>
+<div class="eq"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mtext mathvariant="normal">SFF</mtext><mrow><mo stretchy="true" form="prefix">(</mo><mi>r</mi><mo>,</mo><mi>L</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mfrac><mi>r</mi><mrow><msup><mrow><mo stretchy="true" form="prefix">(</mo><mn>1</mn><mo>+</mo><mi>r</mi><mo stretchy="true" form="postfix">)</mo></mrow><mi>L</mi></msup><mo>−</mo><mn>1</mn></mrow></mfrac></mrow><annotation encoding="application/x-tex">\text{SFF}(r,L) = \frac{r}{(1+r)^{L}-1}</annotation></semantics></math></div>
+<p>A loan lowers the rate used in the capital recovery factor, and its break-even size is found by testing cuts in 0.1-point steps. Grants, liability protection and mandate penalties are worth their dollar value. The size needed alone is the gap ÷ the cost the lever applies to; a result above 100% shows as “Not enough alone”.</p>
+<h3 id="no-stockpile-as-an-option">No stockpile as an option</h3>
+<p>Each option X, including no stockpile, gets an expected annual cost: what the stockpile costs, C (zero with no stockpile), plus the losses that remain <code>[b_all, n_all, e_all]</code>:</p>
+<div class="eq"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mtext mathvariant="normal">Expected annual cost</mtext><mi>X</mi></msub><mo>=</mo><msub><mi>C</mi><mi>X</mi></msub><mo>+</mo><mi>p</mi><mo>×</mo><msubsup><mi>L</mi><mi>X</mi><mtext mathvariant="normal">event</mtext></msubsup><mo>+</mo><msubsup><mi>L</mi><mi>X</mi><mtext mathvariant="normal">smoke</mtext></msubsup></mrow><annotation encoding="application/x-tex">\text{Expected annual cost}_X = C_X + p \times L^{\text{event}}_X + L^{\text{smoke}}_X</annotation></semantics></math></div>
+<p>Losses per event add up five things:</p>
+<ul>
+<li>the value of workdays lost to illness;</li>
+<li>workers’ comp claims on work-acquired cases;</li>
+<li>absence from fear of infection;</li>
+<li>output lost above the absenteeism the operation absorbs;</li>
+<li>emergency respirator purchases.</li>
+</ul>
+<p>Smoke-day output losses recur every year. Every benefit in the model is one of these losses avoided, so:</p>
+<div class="eq"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mtext mathvariant="normal">Net benefit</mtext><mi>X</mi></msub><mo>=</mo><msub><mtext mathvariant="normal">Expected annual cost</mtext><mtext mathvariant="normal">no stockpile</mtext></msub><mo>−</mo><msub><mtext mathvariant="normal">Expected annual cost</mtext><mi>X</mi></msub></mrow><annotation encoding="application/x-tex">\text{Net benefit}_X = \text{Expected annual cost}_{\text{no stockpile}} - \text{Expected annual cost}_X</annotation></semantics></math></div>
+<h2 id="assumptions">Assumptions</h2>
+<p>The model treats the employer as risk-neutral and works in expected values. Inputs marked “Assumption” have no direct published source and are the first candidates for calibration.</p>
+<h3 id="structural-assumptions">Structural assumptions</h3>
+<ul>
+<li><strong>One event type.</strong> A severe respiratory pandemic at a fixed annual probability. Smoke seasons are independent of it.</li>
+<li><strong>Steady state.</strong> The stockpile is kept up indefinitely and replaced at expiry, so purchases are annualized. The upfront outlay is reported separately.</li>
+<li><strong>Same workers, same hazards.</strong> Both stockpiles cover the same workers. Respirators prevent only infections acquired at work.</li>
+<li><strong>Time-of-need buying.</strong> The baseline buys N95s once an event starts; both stockpiles also buy at time of need after their stock runs out.</li>
+<li><strong>Program rules.</strong> Required use during a pandemic triggers medical evaluation, fit testing and training for both types. Voluntary smoke-day use triggers medical evaluation and cleaning time for EHMRs only, and nothing for N95s beyond the OSHA information sheet.</li>
+<li><strong>Scaling.</strong> Willingness and continuity effects scale with the share of event days protected.</li>
+<li><strong>Restocking.</strong> Stock used in an event is replaced in full afterward.</li>
+</ul>
+<h3 id="organization-and-economics">Organization and economics</h3>
+<div class="tw"><table class="inputs stack">
+
+<thead>
+<tr class="header">
+<th>Input</th>
+<th>Base</th>
+<th>Range</th>
+<th>Basis</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Covered workers</td>
+<td>1,000</td>
+<td></td>
+<td>Workers the stockpile is sized for. Per-worker results do not depend on it.</td>
+</tr>
+<tr class="even">
+<td>Paid hours per workday</td>
+<td>8</td>
+<td></td>
+<td>Standard shift.</td>
+</tr>
+<tr class="odd">
+<td>Employer compensation cost per hour worked</td>
+<td>$46.89</td>
+<td>$25.20 to $54.00</td>
+<td>BLS ECEC, private industry, June 2026: $46.89 all workers; range is part-time to full-time.</td>
+</tr>
+<tr class="even">
+<td>Output value of a worker-day, as a multiple of compensation</td>
+<td>1.25</td>
+<td>1.00 to 2.00</td>
+<td>Assumption. 1.0 values a lost day at its labor cost; higher values add the margin a firm loses.</td>
+</tr>
+<tr class="odd">
+<td>Discount rate (real, annual)</td>
+<td>7.0%</td>
+<td>3.0% to 10.0%</td>
+<td>OMB Circular A-4 (2003, reinstated 2025) uses 3% and 7%; 7% stands in for a firm’s cost of capital.</td>
+</tr>
+<tr class="even">
+<td>Analysis horizon</td>
+<td>10 years</td>
+<td>5 to 20</td>
+<td>Years over which net benefits are summed for NPV.</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="procurement-shelf-life-and-storage">Procurement, shelf life and storage</h3>
+<div class="tw"><table class="inputs stack">
+
+<thead>
+<tr class="header">
+<th>Input</th>
+<th>Base</th>
+<th>Range</th>
+<th>Basis</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>N95 unit price</td>
+<td>$1.00</td>
+<td>$0.60 to $2.00</td>
+<td>2025-2026 listings: about $0.68 (domestic, box of 50) to $1.38 (box of 20); OSHA 2008 used $0.50-$1.20.</td>
+</tr>
+<tr class="even">
+<td>EHMR facepiece price</td>
+<td>$30</td>
+<td>$18 to $90</td>
+<td>3M 6000-series assemblies listed $25-$54 with filters; valveless healthcare EHMRs about $58; Blueprint (2024): under $90.</td>
+</tr>
+<tr class="odd">
+<td>P100 filter pair price</td>
+<td>$12</td>
+<td>$6 to $16</td>
+<td>Listings for 3M 2091-type P100 filter pairs.</td>
+</tr>
+<tr class="even">
+<td>N95 shelf life</td>
+<td>5 years</td>
+<td>3 to 9</td>
+<td>NIOSH (2025): many N95s carry 5 years; Moldex designated 9 years, 3M 8000 3 years.</td>
+</tr>
+<tr class="odd">
+<td>EHMR facepiece shelf life</td>
+<td>10 years</td>
+<td>5 to 15</td>
+<td>NIOSH (2025) example of a 10-year facepiece.</td>
+</tr>
+<tr class="even">
+<td>P100 filter shelf life</td>
+<td>5 years</td>
+<td>3 to 10</td>
+<td>NIOSH (2025) example of a 5-year filter.</td>
+</tr>
+<tr class="odd">
+<td>Storage volume per N95, cased</td>
+<td>0.0075 cu ft</td>
+<td>0.0065 to 0.010</td>
+<td>3M 8210 box of 20 measures 5.62 x 8 x 5 in (0.13 cu ft), plus about 15% for case packing.</td>
+</tr>
+<tr class="even">
+<td>Storage volume per boxed EHMR facepiece</td>
+<td>0.09 cu ft</td>
+<td>0.06 to 0.15</td>
+<td>Estimate; consistent with Baracco et al. (2015), where storage per elastomeric with filters cost about 14 times that of one N95.</td>
+</tr>
+<tr class="odd">
+<td>Storage volume per filter pair</td>
+<td>0.012 cu ft</td>
+<td>0.008 to 0.020</td>
+<td>Estimate.</td>
+</tr>
+<tr class="even">
+<td>Warehouse storage cost</td>
+<td>$5.52 per cu ft per year</td>
+<td>$3.00 to $8.00</td>
+<td>2025 survey of 600+ US warehouses: $0.46 per cubic foot per month.</td>
+</tr>
+<tr class="odd">
+<td>Inventory management and insurance</td>
+<td>2.0% of stock value</td>
+<td>0% to 5%</td>
+<td>Assumption.</td>
+</tr>
+<tr class="even">
+<td>Usable storage per pallet position</td>
+<td>55 cu ft</td>
+<td></td>
+<td>40 x 48 in pallet stacked about 50 in high.</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="stockpile-design">Stockpile design</h3>
+<div class="tw"><table class="inputs stack">
+
+<thead>
+<tr class="header">
+<th>Input</th>
+<th>Base</th>
+<th>Range</th>
+<th>Basis</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Days of protection stocked, N95</td>
+<td>120</td>
+<td>60 to 150</td>
+<td>OSHA 2008 planned for two 12-week waves; Blueprint (2024) recommends 150 days.</td>
+</tr>
+<tr class="even">
+<td>Days of protection stocked, EHMR</td>
+<td>120</td>
+<td>60 to 150</td>
+<td>Set separately to test a longer EHMR stock, where only filters scale with days.</td>
+</tr>
+<tr class="odd">
+<td>N95s used per worker per day of use</td>
+<td>1</td>
+<td>1 to 4</td>
+<td>One per shift with extended use; OSHA 2008 budgeted four per shift for high-risk healthcare workers.</td>
+</tr>
+<tr class="even">
+<td>Working days per P100 filter pair in pandemic use</td>
+<td>40</td>
+<td>20 to 60</td>
+<td>OSHA 2008: two or three filter sets should last a 120-day pandemic.</td>
+</tr>
+<tr class="odd">
+<td>Extra EHMR facepieces for sizing and breakage</td>
+<td>10%</td>
+<td>5% to 20%</td>
+<td>Assumption.</td>
+</tr>
+<tr class="even">
+<td>Share of N95 stock rotated into routine use before expiry</td>
+<td>0%</td>
+<td>0% to 50%</td>
+<td>0% for a firm with no routine respirator use.</td>
+</tr>
+<tr class="odd">
+<td>Share of EHMR stock rotated into routine use before expiry</td>
+<td>0%</td>
+<td>0% to 25%</td>
+<td>Reusables rotate poorly unless already in routine use (Johns Hopkins 2024 meeting).</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="respiratory-protection-program">Respiratory protection program</h3>
+<div class="tw"><table class="inputs stack">
+
+<thead>
+<tr class="header">
+<th>Input</th>
+<th>Base</th>
+<th>Range</th>
+<th>Basis</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Medical evaluation per worker</td>
+<td>$29</td>
+<td>$20 to $75</td>
+<td>3M online OSHA questionnaire review: $29 per person.</td>
+</tr>
+<tr class="even">
+<td>Fit test per worker, including retests</td>
+<td>$35</td>
+<td>$15 to $75</td>
+<td>Assumption; vendor estimates run $15-$50. First-attempt pass rates: 92% EHMR, 89% N95 (Pompeii et al., JAMA 2020).</td>
+</tr>
+<tr class="odd">
+<td>Training time per worker</td>
+<td>0.5 hours</td>
+<td>0.25 to 1.0</td>
+<td>Assumption; the 2020 fit-test study trained with a 9-minute video.</td>
+</tr>
+<tr class="even">
+<td>Share of workers kept fit-tested and trained every year</td>
+<td>100%</td>
+<td>0% to 100%</td>
+<td>Annual fit testing and training, as a preparedness best practice. 0% means both happen only when an event starts. Changes cost only; faster protection is not credited.</td>
+</tr>
+<tr class="odd">
+<td>Years between medical re-evaluations</td>
+<td>5</td>
+<td></td>
+<td>Assumption; OSHA requires re-evaluation when conditions change.</td>
+</tr>
+<tr class="even">
+<td>EHMR cleaning time per worker per day of use</td>
+<td>3 minutes</td>
+<td>1 to 10</td>
+<td>Assumption. Employers must give EHMR users time to clean and store them.</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="pandemic-scenario">Pandemic scenario</h3>
+<div class="tw"><table class="inputs stack">
+
+<thead>
+<tr class="header">
+<th>Input</th>
+<th>Base</th>
+<th>Range</th>
+<th>Basis</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Annual probability of a severe respiratory pandemic</td>
+<td>2.0%</td>
+<td>1.0% to 6.0%</td>
+<td>Marani et al. (2021): about 2% per year for a COVID-scale pandemic, possibly rising up to threefold.</td>
+</tr>
+<tr class="even">
+<td>Working days respirators are needed per event</td>
+<td>120</td>
+<td>60 to 250</td>
+<td>OSHA 2008 planning basis.</td>
+</tr>
+<tr class="odd">
+<td>Clinical attack rate among working adults</td>
+<td>20%</td>
+<td>10% to 35%</td>
+<td>HHS Pandemic Influenza Plan: about 20% of working adults ill in a community outbreak.</td>
+</tr>
+<tr class="even">
+<td>Share of worker infections acquired at work</td>
+<td>30%</td>
+<td>15% to 50%</td>
+<td>Assumption. Lan et al. (2020): work-related transmission in 48% of early outbreak clusters in six Asian countries.</td>
+</tr>
+<tr class="odd">
+<td>Workdays lost per clinical case</td>
+<td>7</td>
+<td>4 to 14</td>
+<td>Assumption.</td>
+</tr>
+<tr class="even">
+<td>N95 protection against work-acquired infection while worn</td>
+<td>70%</td>
+<td>50% to 85%</td>
+<td>Andrejko et al. (2022): 83% lower odds of a positive test (aOR 0.17); healthcare trials show smaller differences.</td>
+</tr>
+<tr class="odd">
+<td>EHMR protection against work-acquired infection while worn</td>
+<td>75%</td>
+<td>55% to 90%</td>
+<td>Same filter class or better (P100); fit at least as good in head-to-head testing.</td>
+</tr>
+<tr class="even">
+<td>N95 share of exposure time actually worn</td>
+<td>80%</td>
+<td>60% to 95%</td>
+<td>Assumption: lighter and easier to talk through.</td>
+</tr>
+<tr class="odd">
+<td>EHMR share of exposure time actually worn</td>
+<td>70%</td>
+<td>50% to 90%</td>
+<td>Assumption: heavier and muffles speech, though 88% of healthcare users said EHMRs protected better and 75% preferred them (Workplace Health &amp; Safety 2024).</td>
+</tr>
+<tr class="even">
+<td>Share of need obtainable at time of need without a stockpile</td>
+<td>20%</td>
+<td>0% to 50%</td>
+<td>Assumption reflecting 2020 shortages.</td>
+</tr>
+<tr class="odd">
+<td>Price multiple at time of need</td>
+<td>5</td>
+<td>2 to 15</td>
+<td>Assumption; in 2020 scarce N95s sold for about $5 against list prices under $2.</td>
+</tr>
+<tr class="even">
+<td>Share of work-acquired cases that become paid workers’ comp claims</td>
+<td>10%</td>
+<td>2% to 30%</td>
+<td>Assumption; 20 states adopted presumptions of workplace infection.</td>
+</tr>
+<tr class="odd">
+<td>Average paid workers’ comp claim</td>
+<td>$9,600</td>
+<td>$5,000 to $20,000</td>
+<td>NCCI and rating bureaus: $1.1 billion on about 117,000 COVID claims.</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="willingness-to-work">Willingness to work</h3>
+<div class="tw"><table class="inputs stack">
+
+<thead>
+<tr class="header">
+<th>Input</th>
+<th>Base</th>
+<th>Range</th>
+<th>Basis</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Stated willingness to work without assured protection</td>
+<td>65%</td>
+<td>50% to 80%</td>
+<td>Gershon et al. (2010), 1,100+ NYC-area essential workers: 65% willing.</td>
+</tr>
+<tr class="even">
+<td>Odds ratio for willingness with an assured N95 supply</td>
+<td>2.0</td>
+<td>1.3 to 4.4</td>
+<td>Assumption. Aoyagi et al. (2015): perceived personal safety OR 4.42.</td>
+</tr>
+<tr class="odd">
+<td>Odds ratio for willingness with an assured EHMR supply</td>
+<td>2.0</td>
+<td>1.3 to 4.4</td>
+<td>Assumption, equal to N95 by default.</td>
+</tr>
+<tr class="even">
+<td>Share of stated unwillingness that becomes actual absence</td>
+<td>30%</td>
+<td>10% to 60%</td>
+<td>Assumption; stated intentions overstate behavior.</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="continuity-of-operations">Continuity of operations</h3>
+<div class="tw"><table class="inputs stack">
+
+<thead>
+<tr class="header">
+<th>Input</th>
+<th>Base</th>
+<th>Range</th>
+<th>Basis</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Other event absenteeism (caregiving, closures)</td>
+<td>5%</td>
+<td>2% to 10%</td>
+<td>Assumption.</td>
+</tr>
+<tr class="even">
+<td>Peak-to-average absenteeism</td>
+<td>2.0</td>
+<td>1.5 to 3.0</td>
+<td>Assumption. HHS: absenteeism may reach 40% in peak weeks of a severe pandemic.</td>
+</tr>
+<tr class="odd">
+<td>Working days at peak</td>
+<td>20</td>
+<td>10 to 40</td>
+<td>Assumption.</td>
+</tr>
+<tr class="even">
+<td>Absenteeism the operation absorbs before output falls</td>
+<td>15%</td>
+<td>10% to 25%</td>
+<td>Assumption to calibrate in interviews.</td>
+</tr>
+<tr class="odd">
+<td>Value lost per worker-day above that level, as a multiple of daily compensation</td>
+<td>3.0</td>
+<td>1.5 to 6.0</td>
+<td>Assumption: lost revenue, penalties and service failure.</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="wildfire-smoke">Wildfire smoke</h3>
+<div class="tw"><table class="inputs stack">
+
+<thead>
+<tr class="header">
+<th>Input</th>
+<th>Base</th>
+<th>Range</th>
+<th>Basis</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Smoke days per year when respirators are issued</td>
+<td>3</td>
+<td>0 to 15</td>
+<td>Assumption. Cal/OSHA requires respirators for voluntary use at AQI 151 and above.</td>
+</tr>
+<tr class="even">
+<td>Share of covered workers exposed on smoke days</td>
+<td>50%</td>
+<td>20% to 100%</td>
+<td>Assumption.</td>
+</tr>
+<tr class="odd">
+<td>Output lost per exposed worker per smoke day</td>
+<td>0.063 of a day</td>
+<td>0.03 to 0.15</td>
+<td>Borgschulte, Molitor and Zou (2024): a smoke day cuts quarterly earnings about 0.1%.</td>
+</tr>
+<tr class="even">
+<td>Share of that loss a respirator worn at work prevents</td>
+<td>30%</td>
+<td>10% to 60%</td>
+<td>Assumption; exposure outside work is not prevented.</td>
+</tr>
+<tr class="odd">
+<td>Smoke days per P100 filter pair</td>
+<td>10</td>
+<td>3 to 30</td>
+<td>Assumption.</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="societal-perspective">Societal perspective</h3>
+<div class="tw"><table class="inputs stack">
+
+<thead>
+<tr class="header">
+<th>Input</th>
+<th>Base</th>
+<th>Range</th>
+<th>Basis</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Medical cost per clinical case</td>
+<td>$1,000</td>
+<td>$500 to $3,000</td>
+<td>Assumption.</td>
+</tr>
+<tr class="even">
+<td>Deaths per clinical case, working-age</td>
+<td>0.20%</td>
+<td>0.05% to 2.00%</td>
+<td>HHS plan scenarios imply about 0.2% (moderate) to 2% (severe) across all ages.</td>
+</tr>
+<tr class="odd">
+<td>Value per statistical life</td>
+<td>$13.6 million</td>
+<td>$6.8 to $20.4 million</td>
+<td>HHS 2025 central estimate, 2024 dollars; range is plus or minus 50%.</td>
+</tr>
+<tr class="even">
+<td>Further cases prevented per work-acquired case averted</td>
+<td>0.5</td>
+<td>0 to 1.5</td>
+<td>Assumption.</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="base-case-results-and-what-drives-them">Base-case results and what drives them</h2>
+<p>At the base inputs, which include an annual fit-testing and training program, neither stockpile pays for itself for the employer. The EHMR stockpile comes closer, losing $11.70 per worker per year against $24.21 for N95s, mainly because it is cheaper to hold, and for society it is worth $9.44 per worker per year. Figures are for 1,000 covered workers.</p>
+<div class="tw"><table class="results">
+
+<thead>
+<tr class="header">
+<th>Result</th>
+<th>N95</th>
+<th>EHMR</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Initial procurement</td>
+<td>$120,000</td>
+<td>$69,000</td>
+</tr>
+<tr class="even">
+<td>Storage</td>
+<td>900 cu ft (16.4 pallets)</td>
+<td>135 cu ft (2.5 pallets)</td>
+</tr>
+<tr class="odd">
+<td>Written off at expiry per year</td>
+<td>24,000 units ($24,000)</td>
+<td>710 units ($10,500)</td>
+</tr>
+<tr class="even">
+<td>Annual readiness program</td>
+<td>$64,245</td>
+<td>$64,245</td>
+</tr>
+<tr class="odd">
+<td>Expected annual cost, all items</td>
+<td>$104,780</td>
+<td>$91,512</td>
+</tr>
+<tr class="even">
+<td>Expected annual benefit</td>
+<td>$80,567</td>
+<td>$79,813</td>
+</tr>
+<tr class="odd">
+<td>Net benefit per worker per year, employer</td>
+<td><span class="neg">−$24.21</span></td>
+<td><span class="neg">−$11.70</span></td>
+</tr>
+<tr class="even">
+<td>Net benefit per worker per year, societal</td>
+<td><span class="neg">−$1.28</span></td>
+<td>$9.44</td>
+</tr>
+<tr class="odd">
+<td>Benefit-cost ratio</td>
+<td>0.77</td>
+<td>0.87</td>
+</tr>
+<tr class="even">
+<td>Break-even annual pandemic probability</td>
+<td>2.68%</td>
+<td>2.35%</td>
+</tr>
+</tbody>
+</table></div>
+<p>Counting the losses that remain, the expected annual cost per worker is $244.00 with no stockpile, $268.21 with N95s and $255.70 with EHMRs. Having no stockpile is the cheapest option for the employer at these inputs. A stockpile cuts expected losses from $244.00 to about $164, but at these inputs it costs more to hold than it saves.</p>
+<h3 id="where-the-benefit-comes-from">Where the benefit comes from</h3>
+<ul>
+<li>About 85% of the benefit is willingness to work ($37,239 a year for either type) and continuity of operations (about $31,100). Both rest on assumptions rather than measured effects.</li>
+<li>Reduced illness is worth about $2.30 per worker per year, because a 2% annual chance of an event multiplies a modest number of averted cases.</li>
+<li>EHMRs cost less to hold (replacement, storage, management) but more at event time (cleaning) and in smoke season (filters and cleaning). The annual readiness program, $64 per worker per year for either type, costs more than either stockpile’s equipment.</li>
+</ul>
+<h3 id="what-moves-the-results">What moves the results</h3>
+<ul>
+<li><strong>EHMR net benefit per worker</strong> swings most with the pandemic probability (−$44.94 at 1% to $121.28 at 6%), the willingness odds ratio for EHMRs (−$60.78 to $50.95), the share of stated unwillingness that becomes absence (−$56.39 to $55.33), and the fit test price ($8.30 at $15 to −$51.70 at $75).</li>
+<li><strong>An annual readiness program</strong> (fit testing and training every year) is in the base case. Without it, the EHMR net rises from −$11.70 to $47.90 and the N95 net from −$24.21 to $38.28: the program, not the equipment, is the main cost of readiness.</li>
+<li><strong>The EHMR advantage over N95</strong> reverses if workers trust N95s more (N95 odds ratio 4.4: −$50.13), if N95s cost $0.60 (−$1.71), or if EHMR cleaning takes more than about 7 minutes a day. It grows sharply when workers need more than one N95 a day ($129.62 at four a day) or N95s cost $2 ($48.08).</li>
+</ul>
+<h3 id="what-policy-levers-would-take">What policy levers would take</h3>
+<p>Counting measurable benefits only, neither stockpile breaks even: the gap is $92.65 per worker per year for N95s and $80.03 for EHMRs.</p>
+<ul>
+<li><strong>No cost-share lever closes either gap alone.</strong> A full tax credit, full reimbursement of holding costs, a 0% loan or a full buyback falls short, and so does covering all program costs ($64.25 per worker for N95s, $73.39 for EHMRs).</li>
+<li><strong>A grant, liability protection or mandate penalty</strong> would need to be worth $92.65 per worker per year for N95s or $80.03 for EHMRs.</li>
+<li><strong>Counting continuity value changes the picture.</strong> If critical infrastructure planning leads firms to count willingness and continuity (about $68 per worker per year), the gaps shrink to $24.21 and $11.70, and covering 38% of N95 or 16% of EHMR program costs closes them.</li>
+</ul>
+<h2 id="limitations-and-what-to-calibrate-in-phase-2">Limitations and what to calibrate in Phase 2</h2>
+<p>The model’s structure is sound enough to compare strategies, but its largest benefits rest on inputs that no study measures for non-healthcare employers.</p>
+<h3 id="limitations">Limitations</h3>
+<ul>
+<li><strong>Healthcare evidence.</strong> Protection, fit and cost evidence comes almost entirely from healthcare settings; adherence and cleaning time in offices, retail or field work are unknown.</li>
+<li><strong>No timing.</strong> The time needed to issue, fit test and train is not modeled, so the annual readiness program in the base case adds cost but earns no benefit for faster protection, which biases results against stockpiling.</li>
+<li><strong>Expected values only.</strong> One event type at a fixed probability, no risk aversion, and no correlation between smoke seasons and pandemics.</li>
+<li><strong>Behavior held fixed.</strong> Willingness to work and absence respond to protection through a single odds ratio; trust in the respirator, family obligations and employer reputation are not modeled separately.</li>
+<li><strong>Restocking overstated.</strong> Stock used in an event is charged in full, which slightly overstates N95 costs because that stock would have expired eventually.</li>
+<li><strong>Smoke baseline.</strong> The smoke benefit assumes no respirators without a stockpile, which overstates the gain where California, Oregon or Washington rules already require them.</li>
+</ul>
+<h3 id="questions-for-phase-2-interviews">Questions for Phase 2 interviews</h3>
+<ol type="1">
+<li>At what absenteeism level do operations start to fail, and what does a day beyond that cost?</li>
+<li>Does the company run a respiratory protection program today, and does any respirator stock rotate through routine use?</li>
+<li>How many smoke days a year trigger respirator distribution, and for what share of staff?</li>
+<li>Would staff trust and wear an EHMR as readily as an N95, and who would clean and store them?</li>
+<li>What did the company actually hold, buy and pay for respirators in early 2020?</li>
+</ol>
+<h2 id="sources">Sources</h2>
+<ul>
+<li><a rel="noopener" href="https://www.bls.gov/opub/ted/2026/compensation-costs-for-private-industry-workers-averaged-46-89-per-hour-worked-in-june-2026.htm">BLS, Employer Costs for Employee Compensation, June 2026</a>: compensation per hour.</li>
+<li><a rel="noopener" href="https://www.cdc.gov/niosh/blogs/2025/stockpile-shelf-life.html">NIOSH (2025), Understanding Respirator Shelf Life</a>: N95, facepiece and filter shelf lives.</li>
+<li><a rel="noopener" href="https://stacks.cdc.gov/view/cdc/181851/cdc_181851_DS1.pdf">NIOSH stockpile facility evaluation (2020)</a>: manufacturer shelf lives for 3M and Moldex models.</li>
+<li><a rel="noopener" href="https://www.osha.gov/laws-regs/standardinterpretations/2018-04-26">OSHA letter of interpretation on voluntary use (2018)</a> and <a rel="noopener" href="https://osha.oregon.gov/OSHAPubs/factsheets/fs05.pdf">Oregon OSHA voluntary use fact sheet</a>: program elements by respirator type.</li>
+<li><a rel="noopener" href="https://www.homedepot.ca/product/1001536046">3M 8210 retail listing</a>: N95 box dimensions.</li>
+<li><a rel="noopener" href="https://www.warehousingandfulfillment.com/?p=5582">Warehousing and Fulfillment 2025 pricing survey</a>: storage cost per cubic foot.</li>
+<li><a rel="noopener" href="https://onlinestores.com/altor-safety-n95-folded-respirator-62220.html">Altor Safety N95 listing</a> and <a rel="noopener" href="https://www.mcmaster.com/products/tc-84a-0007-respirator-masks">McMaster-Carr N95 listing</a>: N95 prices.</li>
+<li><a rel="noopener" href="https://www.staples.com/3m-half-facepiece-respirator-assembly-p100-with-particulate-filters-2091-medium/product_1549938">Staples 3M 6291 listing</a> and <a rel="noopener" href="https://preview.fishersci.com/shop/products/comfort-air-nx-half-mask-elastomeric-respirator-p100-filters-2/p-7215328">Fisher Scientific Dentec 400Nx listing</a>: EHMR prices.</li>
+<li><a rel="noopener" href="https://multimedia.3m.com/mws/media/2665803O/3m-psd-online-respirator-medical-evaluation-hr-en-us.pdf">3M Online Respirator Medical Evaluation</a>: medical evaluation cost.</li>
+<li><a rel="noopener" href="https://pmc.ncbi.nlm.nih.gov/articles/PMC7097838">Pompeii et al., JAMA 2020</a>: fit-test pass rates, EHMR vs N95.</li>
+<li><a rel="noopener" href="https://stacks.cdc.gov/view/cdc/207966/cdc_207966_DS1.pdf">Pompeii et al., Workplace Health &amp; Safety 2024</a>: user ratings of EHMRs vs N95s.</li>
+<li><a rel="noopener" href="https://www.cdc.gov/mmwr/volumes/71/wr/mm7106e1.htm">Andrejko et al., MMWR 2022</a>: real-world N95/KN95 effectiveness.</li>
+<li><a rel="noopener" href="https://pmc.ncbi.nlm.nih.gov/articles/PMC8536331">Marani et al., PNAS 2021</a>: annual probability of extreme epidemics.</li>
+<li><a rel="noopener" href="https://webarchive.library.unt.edu/eot2008/20090304232308/http://www.pandemicflu.gov/plan/pandplan.html">HHS Pandemic Influenza Plan, planning assumptions</a>: attack rates and peak absenteeism.</li>
+<li><a rel="noopener" href="https://www.harvardmagazine.com/2020/05/covid-19-essential-workers">Lan et al. (2020), summarized by Harvard Magazine</a>: share of work-related transmission.</li>
+<li><a rel="noopener" href="https://www.workerscompensation.com/?p=31717">NCCI and rating bureaus on COVID-19 workers’ comp claims</a>: claim counts and cost.</li>
+<li><a rel="noopener" href="https://www.publichealth.columbia.edu/news/less-half-essential-workers-are-willing-report-work-during-serious-pandemic">Gershon et al. (2010), Columbia Mailman summary</a>: willingness of essential workers to report.</li>
+<li><a rel="noopener" href="https://pmc.ncbi.nlm.nih.gov/articles/PMC4415696">Aoyagi et al., Influenza and Other Respiratory Viruses 2015</a>: factors in willingness to work.</li>
+<li><a rel="noopener" href="https://www.nber.org/papers/w29952">Borgschulte, Molitor and Zou, REStat 2024</a>: earnings lost to wildfire smoke.</li>
+<li><a rel="noopener" href="https://www.reginfo.gov/public/pdf/eo14192/Accounting_Methods_under_EO_14192.pdf">OIRA, Accounting methods under EO 14192</a>: 3% and 7% discount rates.</li>
+<li><a rel="noopener" href="https://aspe.hhs.gov/sites/default/files/documents/639756a60fbe7e51786bcec176ad52f1/Standard-RIA-Values-2025.pdf">HHS ASPE, Standard RIA Values 2025</a>: value per statistical life.</li>
+<li><a rel="noopener" href="https://www.nationalacademies.org/read/25275/chapter/5">NASEM (2019), Reusable Elastomeric Respirators in Health Care</a>: Baracco et al. (2015) stockpile costs.</li>
+<li><a rel="noopener" href="https://www.ilpi.com/dchas/2020/20200922.html">ILPI note on 2020 N95 pricing</a>: surge pricing.</li>
+<li>Project literature review (PPE_Stockpiling_Initial_Literature_Review.docx): OSHA 2008 stockpiling formula, Blueprint (2024) targets, Johns Hopkins 2024 meeting.</li>
+<li>Pathway Policy Group, Stockpiling of Reusable Respirators: Incentives for Private Sector Stockpiling (October 2025), text copy in the project: lever families on the Policy levers sheet.</li>
+</ul>
+
+</div>
+</main>
+
+<style>
+footer{background:var(--bg);padding:28px 0 36px;font-size:14px;color:var(--mute)}
+footer p{margin:0;max-width:72ch}
+</style>
+<footer><div class="wrap"><p>PPE stockpile cost-benefit model, README · updated December 16, 2026. A Phase 1 working model for testing the investment framing, not a forecast for any one company. <a href="index.html">Open the calculator</a> · <a href="https://github.com/NCDP-Research/PPE-Stockpiling-Cost-Benefit-Calculator" rel="noopener">Source on GitHub</a>.</p></div></footer>
+
+<script>{
+const go=()=>{if(!window.katex)return;for(const d of document.querySelectorAll('.eq')){const a=d.querySelector('annotation[encoding="application/x-tex"]');if(!a)continue;try{const t=document.createElement('div');katex.render(a.textContent,t,{displayMode:true,throwOnError:true});d.replaceChildren(t)}catch(e){}}};
+const s=document.createElement('script');s.src='https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.11/katex.min.js';s.crossOrigin='anonymous';s.referrerPolicy='no-referrer';s.onload=go;document.body.append(s);
+}</script>
+
+</body>
+</html>
